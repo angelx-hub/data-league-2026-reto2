@@ -1,0 +1,9 @@
+# Dependencias directas, con las versiones exactas con las que se generaron los envíos (Python 3.12.15).
+# Modelo (src/Modelo_Reto_2_final.py):
+numpy==2.5.5
+pandas==3.1.2
+lightgbm==4.7.0
+scipy==1.18.1
+# Prueba de valor del MVP (src/valor_negocio.py):
+scikit-learn==1.9.1
+matplotlib==3.11.2

@@ -1,0 +1,7 @@
+# Lista blanca: solo esto entra en la imagen. Los datos de Kaggle (data/) nunca entran.
+*
+!requirements.txt
+!src/Modelo_Reto_2_final.py
+!src/verificar.py
+!submissions/referencia_sha256.txt
+!docker/correr.sh

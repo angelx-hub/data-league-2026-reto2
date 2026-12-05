@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<!-- Primera Llamada · MVP v0.5 · Data League 2026 · Reto 2 · Los migajeros de tokens · 2026-12-05 -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primera Llamada · MVP del Reto 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Sistema en cinco pasos. Azul = la solución. Gris = línea base. Naranja = alerta. */
+:root {
+  --bad-soft: rgba(196, 40, 40, 0.10); --good-soft: rgba(0, 140, 30, 0.10);
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #141c26; --muted: #56616f;
+  --line: #dfe4ea; --line-strong: #b9c2cd;
+  --accent: #1b64be; --accent-soft: #e8f1fd; --series-1: #257de0; --off: #c5ccd6;
+  --grey-1: #6f7a87; --grey-2: #aab3be;
+  --up: #006c10; --down: #b42a2b;
+  --warn: #a8480a; --warn-fill: #f47230; --warn-soft: #fdeee4;
+  --modo: claro;
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1218; --surface: #161d26; --ink: #e9edf2; --muted: #9aa5b3;
+    --line: #27313d; --line-strong: #3d4958;
+    --accent: #6aabf1; --accent-soft: #15273d; --series-1: #338ced; --off: #3d4958;
+    --grey-1: #93a0ae; --grey-2: #5d6876;
+    --up: #53c556; --down: #eb6263;
+    --warn: #ffa46b; --warn-fill: #f47230; --warn-soft: #3a2416;
+    --modo: oscuro; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1218; --surface: #161d26; --ink: #e9edf2; --muted: #9aa5b3;
+  --line: #27313d; --line-strong: #3d4958;
+  --accent: #6aabf1; --accent-soft: #15273d; --series-1: #338ced; --off: #3d4958;
+  --grey-1: #93a0ae; --grey-2: #5d6876;
+  --up: #53c556; --down: #eb6263;
+  --warn: #ffa46b; --warn-fill: #f47230; --warn-soft: #3a2416;
+  --modo: oscuro; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+.page { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 1.2em; max-width: 72ch; display: flex; flex-direction: column; gap: 6px; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.masthead { display: flex; flex-direction: column; gap: 8px; }
+.lead { font-size: 1.08rem; }
+.meta, .hint, .sub { font-size: 0.88rem; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.panel { display: flex; flex-direction: column; gap: 20px; }
+.blk { display: flex; flex-direction: column; gap: 12px; }
+
+/* Navegación por pasos */
+.steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; }
+@media (max-width: 820px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); position: static; } }
+.step { text-align: left; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 9px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.step:hover { border-color: var(--accent); }
+.step .n { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); }
+.step .t { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+.step[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.step[aria-selected="true"] .n { color: inherit; opacity: 0.75; }
+
+/* Antes y después */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: stretch; }
+@media (max-width: 720px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero .arrow { transform: rotate(90deg); justify-self: center; } }
+.hn { border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); background: var(--surface); }
+.hn .lab { font-weight: 600; }
+.hn .huge { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 8vw, 4.2rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.hn .cap { color: var(--muted); }
+.hn.bad { border-color: var(--down); background: var(--bad-soft); }
+.hn.bad .huge { color: var(--down); }
+.hn.good { border-color: var(--up); background: var(--good-soft); }
+.hn.good .huge { color: var(--up); }
+.hero .arrow { align-self: center; font-family: var(--font-display); font-weight: 800; font-size: 2rem; color: var(--muted); }
+
+/* Flujo del sistema */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; counter-reset: paso; }
+@media (max-width: 820px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+.fbox { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 12px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; position: relative; }
+.fbox:hover { border-color: var(--accent); }
+.fbox b { font-family: var(--font-display); }
+.fbox span { font-size: 0.86rem; color: var(--muted); }
+.fbox.loop { border-style: dashed; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start; }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px; }
+.checks { list-style: none; padding: 0; gap: 8px; }
+.checks li { display: flex; gap: 10px; align-items: baseline; }
+.ck { flex: none; font-family: var(--font-mono); font-weight: 500; font-size: 0.8rem; border-radius: 999px; padding: 0 8px; border: 1px solid var(--up); color: var(--up); }
+.ck.no { border-color: var(--down); color: var(--down); }
+
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px 32px; }
+.ctl { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ctl label.main { font-weight: 600; }
+.ctl-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ctl-row input[type="range"] { flex: 1 1 140px; min-width: 0; accent-color: var(--accent); height: 28px; cursor: pointer; }
+.ctl-row output { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; line-height: 1; white-space: nowrap; min-width: 5.2ch; text-align: right; }
+input[type="number"], input[type="text"] { padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); }
+input[type="number"] { width: 7.5ch; text-align: right; font-family: var(--font-mono); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 0.88rem; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.tile.key { border-color: var(--accent); background: var(--accent-soft); }
+.tile .lab { font-size: 0.88rem; font-weight: 600; }
+.tile .big { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .big.up { color: var(--up); }
+.tile .big.down { color: var(--down); }
+.tile.good { border-color: var(--up); background: var(--good-soft); }
+.tile.bad { border-color: var(--down); background: var(--bad-soft); }
+.heat .c .rk { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; opacity: 0.9; }
+.step.aparte { border-style: dashed; }
+.tile .cap { font-size: 0.85rem; color: var(--muted); }
+.resumen { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: none; }
+.alerta { border-left: 4px solid var(--down); background: var(--bad-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: none; }
+.alerta b { color: var(--down); }
+.tag { display: inline-block; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid var(--warn); color: var(--warn); border-radius: 4px; padding: 0 5px; vertical-align: 2px; white-space: nowrap; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.split.g { grid-template-columns: minmax(0, 2.8fr) minmax(0, 1fr); }
+#p-llamadas .scroll { overflow: visible; }
+#p-gerente .scroll { overflow: visible; }
+#p-gerente table { width: 100%; font-size: 0.86rem; }
+#p-gerente th, #p-gerente td { white-space: normal; padding: 6px 6px; }
+#p-llamadas table { width: 100%; font-size: 0.88rem; }
+#p-llamadas th, #p-llamadas td { white-space: normal; padding: 6px 5px; }
+/* v0.5: números negativos en rojo, tarjetas que no parecen botones, flujo con iconos */
+.neg { color: var(--down) !important; font-weight: 700; }
+.tile { background: transparent; border: 0; border-left: 4px solid var(--line-strong); border-radius: 0; padding: 4px 14px; }
+.tile.key { background: transparent; border-left-color: var(--accent); }
+.tile.good { background: transparent; border-left-color: var(--up); }
+.tile.bad { background: transparent; border-left-color: var(--down); }
+.flow { gap: 26px; }
+.fbox { align-items: flex-start; gap: 6px; padding: 14px; }
+.fbox svg { width: 36px; height: 36px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fbox.loop svg { stroke: var(--up); }
+.fbox span { font-size: 0.9rem; }
+.flow .fbox:not(:last-child)::after { content: "→"; position: absolute; right: -21px; top: 50%; transform: translateY(-50%); font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; color: var(--muted); }
+@media (max-width: 820px) { .flow .fbox:not(:last-child)::after { content: none; } }
+.checks.cortas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; }
+.ck { border: 0 !important; padding: 0; font-size: 1rem; font-weight: 800; }
+.heat { min-width: 0 !important; grid-template-columns: minmax(4.6rem, auto) repeat(5, minmax(0, 1fr)) !important; }
+#gchart { display: block; width: 100%; height: auto; max-height: none; }
+#constancia[disabled], #guion-ia[disabled] { display: none; }
+.stats3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat .n { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; }
+.stat .c { font-size: 0.85rem; color: var(--muted); }
+.ruta { display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; list-style: none; padding: 0; margin: 0; font-weight: 600; }
+.ruta li:not(:last-child)::after { content: " →"; color: var(--muted); }
+details.fuentes summary { cursor: pointer; font-weight: 600; }
+.num.malo { color: var(--down); font-weight: 700; } .num.bueno { color: var(--up); font-weight: 700; }
+
+#p-llamadas { gap: 10px; }
+#p-llamadas .ctl label.main { display: none; }
+#p-llamadas .ctl { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; }
+#p-llamadas .ctl .ctl-row { flex: 1 1 320px; }
+#p-llamadas h2 { font-size: 1.15rem; }
+#p-llamadas .card { padding: 12px 14px; gap: 8px; }
+#p-llamadas .tile { padding: 8px 12px; }
+#p-llamadas .tile .big { font-size: 1.5rem; }
+#p-llamadas .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 900px) { #p-llamadas .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1040px) { .split.g { grid-template-columns: minmax(0, 1fr); } }
+.scroll { overflow-x: auto; }
+.heat { display: grid; grid-template-columns: minmax(5.2rem, auto) repeat(5, minmax(72px, 1fr)); gap: 2px; min-width: 470px; font-size: 0.9rem; padding: 4px; }
+.heat .h { color: var(--muted); font-size: 0.78rem; padding: 4px 6px; display: flex; align-items: flex-end; }
+.heat .rh { align-items: center; }
+.heat .c { border: 0; border-radius: 4px; padding: 8px 8px 9px; display: flex; flex-direction: column; gap: 2px; text-align: left; cursor: pointer; position: relative; }
+.heat .c .id { font-family: var(--font-mono); font-size: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.heat .c .v { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
+.heat .c[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); z-index: 1; }
+.mk { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; flex: none; background: currentColor; }
+.keyrow { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); align-items: center; }
+.keyrow .k { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.keyrow .mk { color: var(--ink); }
+.ramp { display: inline-flex; height: 10px; border-radius: 3px; overflow: hidden; }
+.ramp i { display: block; width: 12px; height: 100%; }
+
+.d-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.d-head h3 { font-size: 1.7rem; font-weight: 800; }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 600; border-radius: 999px; padding: 1px 9px; border: 1px solid var(--line-strong); white-space: nowrap; }
+.pill.ok { border-color: var(--accent); background: var(--accent); color: var(--surface); }
+dl.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 0.94rem; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; font-weight: 600; }
+.caso { border: 1px dashed var(--line-strong); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.mchart { display: flex; flex-direction: column; gap: 6px; }
+.plot { position: relative; height: 170px; margin-left: 44px; }
+.gl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
+.gl.base { border-top-color: var(--line-strong); }
+.gl span { position: absolute; left: -44px; width: 38px; text-align: right; top: -0.7em; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+.cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+.col .val { font-family: var(--font-mono); font-size: 0.78rem; }
+.mbar { width: min(46px, 60%); background: var(--series-1); border-radius: 4px 4px 0 0; }
+.mbar.gris { background: var(--grey-2); }
+.mbar.raro { background: var(--down); }
+.mbar:hover, .mbar:focus-visible { filter: brightness(1.1); }
+.ref { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--ink); pointer-events: none; }
+.xl { display: grid; grid-template-columns: repeat(4, 1fr); margin-left: 44px; text-align: center; font-size: 0.82rem; color: var(--muted); }
+.xl b { display: block; font-family: var(--font-mono); font-weight: 500; color: var(--ink); font-size: 0.86rem; }
+.sw-bar { display: inline-block; width: 12px; height: 12px; border-radius: 3px 3px 0 0; background: var(--series-1); }
+.sw-bar.gris { background: var(--grey-2); } .sw-bar.raro { background: var(--down); }
+.sw-dash { display: inline-block; width: 22px; height: 0; border-top: 2px dashed var(--ink); }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-weight: 600; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tbody.click tr { cursor: pointer; }
+tbody.click tr:hover td { background: var(--bg); }
+tbody tr.sel td { background: var(--accent-soft); }
+tbody tr.in td:first-child { box-shadow: inset 3px 0 0 var(--series-1); }
+tr.key td { font-weight: 600; background: var(--accent-soft); }
+tfoot td { font-weight: 600; border-bottom: 0; border-top: 2px solid var(--line-strong); }
+.pbtn { border: 0; background: none; padding: 0; font-family: var(--font-mono); font-weight: 500; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.tb { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+.tb .trk { flex: 1; height: 10px; }
+.tb .bar { height: 100%; border-radius: 0 4px 4px 0; background: var(--off); }
+tr.in .tb .bar { background: var(--series-1); }
+.tb .num { min-width: 4.6ch; text-align: right; }
+.pm { color: var(--muted); font-size: 0.85em; }
+.rowbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.status { font-size: 0.88rem; color: var(--muted); }
+.status.err { color: var(--down); font-weight: 600; }
+.status.ok { color: var(--up); font-weight: 600; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.log { list-style: none; padding: 0; font-size: 0.88rem; gap: 4px; max-width: none; }
+.log li { display: flex; gap: 10px; }
+.log time { font-family: var(--font-mono); color: var(--muted); flex: none; }
+
+/* Curva de ganancias */
+#gchart { width: 100%; height: auto; min-width: 560px; display: block; }
+.g-grid { stroke: var(--line); stroke-width: 1; }
+.g-tick { font-family: var(--font-mono); font-size: 13px; fill: var(--muted); }
+.g-axis { font-size: 15px; font-weight: 600; fill: var(--ink); }
+.g-s { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.g-azar { stroke: var(--down); stroke-dasharray: 7 5; stroke-width: 2.5; }
+.g-perfil { stroke: var(--grey-1); stroke-dasharray: 2 5; }
+.g-logit { stroke: var(--grey-1); stroke-width: 1.5; }
+.g-lgb { stroke: var(--accent); stroke-width: 3; }
+.g-dot { stroke: var(--surface); stroke-width: 2; }
+.g-dot.d-lgb { fill: var(--accent); } .g-dot.d-gris { fill: var(--grey-1); }
+.g-lab { font-size: 14px; fill: var(--muted); } .g-lab.k { fill: var(--accent); font-weight: 800; font-size: 15px; } .g-lab.az { fill: var(--down); font-weight: 700; }
+.g-note { font-family: var(--font-display); font-weight: 800; font-size: 22px; fill: var(--down); }
+.g-arrow { stroke: var(--accent); stroke-width: 2.5; }
+.g-half { stroke: var(--line-strong); stroke-width: 1; }
+.g-sel { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.g-hit { fill: transparent; cursor: pointer; }
+
+/* Asistente */
+.chat { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding: 4px; }
+.msg { max-width: 78ch; padding: 10px 14px; border-radius: 12px; white-space: pre-line; }
+.msg.u { align-self: flex-end; background: var(--ink); color: var(--surface); border-bottom-right-radius: 4px; }
+.msg.b { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.msg .src { display: block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); font-family: var(--font-mono); }
+.msg.s { align-self: center; max-width: none; background: none; border: 1px dashed var(--line-strong); color: var(--muted); font-size: 0.84rem; padding: 6px 12px; text-align: center; }
+.ask { display: flex; gap: 8px; flex-wrap: wrap; }
+.ask input { flex: 1 1 260px; min-width: 0; padding: 9px 12px; border-radius: 8px; }
+textarea { width: 100%; min-height: 150px; font-family: var(--font-mono); font-size: 0.84rem; border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px; background: var(--bg); resize: vertical; }
+pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); font-size: 0.95rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.tip { position: fixed; background: var(--ink); color: var(--bg); font-size: 0.82rem; line-height: 1.4; padding: 8px 10px; border-radius: 6px; pointer-events: none; max-width: 280px; z-index: 10; }
+.tip b { display: block; font-family: var(--font-mono); font-weight: 500; }
+.aviso { font-size: 0.86rem; border: 1px solid var(--line-strong); border-radius: 10px; padding: 12px 16px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.aviso b { font-family: var(--font-display); }
+.aviso span { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="eyebrow">Los migajeros de tokens · Data League 2026 · Reto 2 · MVP <span id="ver-top"></span></div>
+  <h1>Primera Llamada</h1>
+  <p class="lead">Cada mes le dice al banco a qué clientes priorizar según la probabilidad de que tengan un desembolso de crédito el mes siguiente, en cualquier entidad del sistema financiero, y cuánta demanda esperar en cada perfil. Propone el sistema; decide una persona.</p>
+</header>
+
+<nav class="steps" role="tablist" aria-label="Pasos del sistema">
+  <button type="button" class="step" role="tab" data-ir="mes" id="tab-mes"><span class="n">Paso 1</span><span class="t">Datos del mes</span></button>
+  <button type="button" class="step" role="tab" data-ir="plan" id="tab-plan"><span class="n">Paso 2</span><span class="t">Plan por perfil</span></button>
+  <button type="button" class="step" role="tab" data-ir="llamadas" id="tab-llamadas"><span class="n">Paso 3</span><span class="t">Orden de contacto</span></button>
+  <button type="button" class="step" role="tab" data-ir="asistente" id="tab-asistente"><span class="n">Paso 4</span><span class="t">Asistente</span></button>
+  <button type="button" class="step" role="tab" data-ir="vigilancia" id="tab-vigilancia"><span class="n">Paso 5</span><span class="t">Vigilancia</span></button>
+  <button type="button" class="step aparte" role="tab" data-ir="gerente" id="tab-gerente"><span class="n">Vista aparte</span><span class="t">Decisión del gerente</span></button>
+</nav>
+
+<main>
+
+<!-- ============ PASO 1 · DATOS DEL MES ============ -->
+<section class="panel" id="p-mes" role="tabpanel" aria-labelledby="tab-mes">
+  <div class="blk">
+    <h2>La mitad de los que tomaron crédito estaba en el 25&nbsp;% mejor puntuado</h2>
+    <div class="hero">
+      <div class="hn bad"><div class="lab">Eligiendo registros al azar (valor esperado)</div><div class="huge" id="h-azar"></div><div class="cap">registros para encontrar a la mitad de los que tomaron crédito</div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="hn good"><div class="lab">Con el orden del modelo por cliente</div><div class="huge" id="h-lgb"></div><div class="cap" id="h-lgb-cap"></div></div>
+    </div>
+    <p class="sub" id="h-fuente"></p>
+  </div>
+
+  <div class="blk">
+    <h2>Cómo funciona cada mes</h2>
+    <div class="flow">
+      <button type="button" class="fbox" data-ir="mes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>1 · Entra el mes</b><span>Se revisan los datos</span></button>
+      <button type="button" class="fbox" data-ir="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><b>2 · Plan por perfil</b><span>20 grupos de clientes</span></button>
+      <button type="button" class="fbox" data-ir="llamadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg><b>3 · Orden de contacto</b><span>Primero los más probables</span></button>
+      <button type="button" class="fbox" data-ir="gerente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 11l2 2 4-4"/></svg><b>4 · Decide una persona</b><span>El gerente aprueba</span></button>
+      <button type="button" class="fbox loop" data-ir="vigilancia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><b>5 · Se mide y aprende</b><span>El error vuelve al modelo</span></button>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Corte cargado</h3>
+      <p id="mes-base"></p>
+      <ul class="checks cortas" id="mes-checks"></ul>
+      <div class="rowbar">
+        <button type="button" class="btn primary" data-ir="plan">Ver el plan del mes</button>
+        <button type="button" class="btn" id="abrir-carga" aria-expanded="false" aria-controls="carga">Cargar otro mes</button>
+      </div>
+      <div id="carga" hidden class="blk">
+        <p class="hint">Pega una tabla de 20 filas con las columnas <span class="num">ID_PERFIL</span>, <span class="num">CLIENTES</span> y <span class="num">TASA_ESTIMADA</span>. La columna <span class="num">TICKET_MEDIANO</span> es opcional. Sirve para otro mes o para otra base con la misma estructura. Las tasas se usan tal como llegan: el nivel solo cambia si después eliges un escenario en el paso 2.</p>
+        <label class="hint" for="tabla-txt">Tabla en formato CSV</label>
+        <textarea id="tabla-txt" spellcheck="false" placeholder="ID_PERFIL,CLIENTES,TASA_ESTIMADA,TICKET_MEDIANO&#10;P01,2178,0.241660,7308.75&#10;…"></textarea>
+        <div class="rowbar">
+          <button type="button" class="btn primary" id="usar-tabla">Validar y usar esta tabla</button>
+          <button type="button" class="btn" id="ejemplo-tabla">Pegar el corte actual como ejemplo</button>
+          <button type="button" class="btn" id="volver-base">Volver a septiembre de 2025</button>
+        </div>
+        <p class="status" id="tabla-estado" role="status"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>El corte de julio (desembolsos de agosto) fue atípico: subió casi 10 puntos</h3>
+      <div class="mchart">
+        <div class="keyrow">
+          <span class="k"><span class="sw-bar gris"></span>Mes normal</span>
+          <span class="k"><span class="sw-bar raro"></span>Mes atípico</span>
+          <span class="k"><span class="sw-dash"></span><span id="mes-med"></span></span>
+        </div>
+        <div class="plot" id="mes-plot" role="img" aria-label="Tasa de desembolso de toda la base por mes"></div>
+        <div class="xl" id="mes-xl"></div>
+      </div>
+      <div class="rowbar">
+        <label for="obs">Tasa observada del mes nuevo (%)</label>
+        <input type="number" id="obs" min="0" max="100" step="0.1" placeholder="p. ej. 27">
+        <button type="button" class="chip" data-obs="19">Probar 19 %</button>
+        <button type="button" class="chip" data-obs="27">Probar 27 %</button>
+      </div>
+      <p id="mes-veredicto" aria-live="polite"></p>
+      <p class="hint">Regla de alerta <span class="tag">propuesta</span>: un mes es atípico si su tasa se aleja más de 3 puntos de la mediana de los meses conocidos. El umbral se ajusta en el piloto.</p>
+      <p class="hint">Con un modelo también habría saltado: un LightGBM entrenado solo con los cortes de mayo y junio esperaba 18,0&nbsp;% para el corte de julio (desembolsos de agosto) y el real fue 28,4&nbsp;%, una diferencia de 10,4 puntos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PASO 2 · PLAN POR PERFIL ============ -->
+<section class="panel" id="p-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+  <p class="eyebrow">Plan del mes · 20 grupos de clientes</p>
+  <div class="card">
+    <div class="controls">
+      <div class="ctl">
+        <label class="main" for="nivel">Nivel de demanda del próximo mes</label>
+        <div class="ctl-row">
+          <input type="range" id="nivel" min="15" max="30" step="0.1" value="19.6">
+          <output id="nivel-out" for="nivel"></output>
+        </div>
+        <div class="chips" id="chips-nivel" role="group" aria-label="Escenarios de nivel">
+          <button type="button" class="chip" data-nivel="18.2">Como mayo y junio · 18,2&nbsp;%</button>
+          <button type="button" class="chip" data-nivel="propio" id="chip-propio">Plan base · 19,6&nbsp;%</button>
+          <button type="button" class="chip" data-nivel="28.4">Como julio · 28,4&nbsp;%</button>
+        </div>
+        <p class="hint">De cada 100 clientes, cuántos sacarán un crédito el próximo mes (en cualquier banco).</p>
+        <p class="hint" id="nivel-nota" aria-live="polite"></p>
+      </div>
+      <div class="ctl">
+        <span class="main" style="font-weight:600">Ordenar los perfiles por</span>
+        <div class="chips" id="chips-orden" role="group" aria-label="Orden de los perfiles">
+          <button type="button" class="chip" data-orden="tasa">Tasa esperada</button>
+          <button type="button" class="chip" data-orden="cred">Clientes con desembolso</button>
+          <button type="button" class="chip" data-orden="monto">Monto ilustrativo</button>
+        </div>
+        <p class="hint">Tasa = qué tan probable. Monto = soles de referencia (no es lo que ganará el banco).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="lab">Clientes del corte</div><div class="big" id="k-cli"></div><div class="cap" id="k-cli-cap"></div></div>
+    <div class="tile key"><div class="lab">Clientes con desembolso esperado</div><div class="big" id="k-cred"></div><div class="cap" id="k-cred-cap"></div></div>
+    <div class="tile"><div class="lab">Monto de referencia <span class="tag">ilustrativo</span></div><div class="big" id="k-monto"></div><div class="cap" id="k-monto-cap"></div></div>
+    <div class="tile"><div class="lab">Campaña elegida</div><div class="big" id="k-eleg"></div><div class="cap" id="k-eleg-cap"></div></div>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <h2 id="heat-tit">Tasa esperada por perfil</h2>
+      <p class="sub">Filas: cuánto ya pagó de sus cuotas. Columnas: qué parte de su deuda tiene en este banco. Toca un grupo.</p>
+      <div class="heat" id="heat"></div>
+      <div class="keyrow" id="heat-key"></div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2>Caso del perfil</h2>
+      <div id="detalle" class="blk"></div>
+    </div>
+  </div>
+
+  <p class="hint">La decisión se toma en la <button type="button" class="btn" data-ir="gerente">Vista del gerente</button></p>
+</section>
+
+<!-- ============ PASO 3 · LISTA DE LLAMADAS ============ -->
+<section class="panel" id="p-llamadas" role="tabpanel" aria-labelledby="tab-llamadas" hidden>
+  <div class="blk">
+    <p class="eyebrow">Orden de contacto · cliente por cliente</p>
+    <h2>Para llegar a la mitad de los que tomaron crédito: 16&nbsp;822 registros en vez de 34&nbsp;257</h2>
+    <p class="sub">Prueba histórica: entrenado con mayo-julio 2025, probado en agosto (no visto).</p>
+  </div>
+
+  <div class="split g">
+    <div class="card">
+      <div>
+        <svg id="gchart" viewBox="0 0 720 430" role="img" aria-label="Curva de ganancias: porcentaje de los clientes que tomaron crédito según el porcentaje de registros seleccionados, para cuatro métodos"></svg>
+      </div>
+      <p class="hint" id="g-pie"></p>
+    </div>
+    <div class="blk">
+    <div class="card">
+      <h3>¿Cuántos registros hay que seleccionar?</h3>
+      <div class="chips" id="chips-meta" role="group" aria-label="Meta de clientes con desembolso">
+        <button type="button" class="chip" data-meta="30">30&nbsp;% de los que tomaron crédito</button>
+        <button type="button" class="chip" data-meta="50">La mitad</button>
+        <button type="button" class="chip" data-meta="70">70&nbsp;%</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Método</th><th class="num">Registros</th><th class="num">vs. azar</th></tr></thead>
+          <tbody id="meta-body"></tbody>
+        </table>
+      </div>
+      <p class="resumen" id="meta-resumen" aria-live="polite" hidden></p>
+    </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Escenario: con la capacidad de mi equipo <span class="tag">escenario</span></h2>
+    <div class="ctl">
+      <label class="main" for="llam">Registros que el equipo puede contactar <span class="tag">escenario</span></label>
+      <div class="ctl-row">
+        <input type="range" id="llam" min="0" max="34257" step="1" value="20554">
+        <output id="llam-out" for="llam"></output>
+      </div>
+      <div class="chips" id="chips-llam" role="group" aria-label="Capacidades de ejemplo">
+        <button type="button" class="chip" data-llam="6851">10&nbsp;% de la base</button>
+        <button type="button" class="chip" data-llam="13703">20&nbsp;%</button>
+        <button type="button" class="chip" data-llam="20554">30&nbsp;%</button>
+        <button type="button" class="chip" data-llam="34257">50&nbsp;%</button>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile good"><div class="lab">Con el modelo por cliente</div><div class="big up" id="c-lgb"></div><div class="cap" id="c-lgb-cap"></div></div>
+      <div class="tile"><div class="lab">Ordenando solo por perfil</div><div class="big" id="c-perfil"></div><div class="cap" id="c-perfil-cap"></div></div>
+      <div class="tile bad"><div class="lab">Al azar (valor esperado)</div><div class="big down" id="c-azar"></div><div class="cap" id="c-azar-cap"></div></div>
+      <div class="tile"><div class="lab">Clientes con desembolso de más</div><div class="big up" id="c-gan"></div><div class="cap" id="c-gan-cap"></div></div>
+    </div>
+  </div>
+
+  <div class="card" hidden>
+    <h2>Si cada registro seleccionado fuera un contacto <span class="tag">escenario</span></h2>
+    <p class="hint">No es un ahorro medido. La duración y el costo de un contacto los fija el banco: cambia los dos supuestos y mira el resultado. No hay ROI medido.</p>
+    <div class="controls">
+      <div class="ctl">
+        <label class="main" for="minutos">Minutos por contacto <span class="tag">supuesto</span></label>
+        <div class="ctl-row"><input type="number" id="minutos" min="0" step="0.5" value="1"><span class="hint">Dato del banco. No viene en el reto.</span></div>
+      </div>
+      <div class="ctl">
+        <label class="main" for="costo">Costo por contacto, en soles <span class="tag">supuesto</span></label>
+        <div class="ctl-row"><input type="number" id="costo" min="0" step="0.1" value="1"><span class="hint">Dato del banco. No viene en el reto.</span></div>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile key"><div class="lab">Registros seleccionados de menos</div><div class="big" id="v-llam"></div><div class="cap" id="v-llam-cap"></div></div>
+      <div class="tile"><div class="lab">Horas de contacto <span class="tag">escenario</span></div><div class="big" id="v-horas"></div><div class="cap" id="v-horas-cap"></div></div>
+      <div class="tile"><div class="lab">Costo de esos contactos <span class="tag">escenario</span></div><div class="big" id="v-soles"></div><div class="cap" id="v-soles-cap"></div></div>
+    </div>
+  </div>
+
+  <p class="alerta"><b>Límite:</b> un solo corte, curva retrospectiva. Mide a quién ubica el modelo, no cuántos desembolsos causa el contacto.</p>
+</section>
+
+<!-- ============ VISTA APARTE · DECISIÓN DEL GERENTE (pedido del mentor) ============ -->
+<section class="panel" id="p-gerente" role="tabpanel" aria-labelledby="tab-gerente" hidden>
+  <p class="eyebrow">Vista del gerente · elige los perfiles y aprueba</p>
+  <div class="card">
+    <div class="rowbar" style="justify-content:space-between">
+      <h2>Decisión del gerente</h2>
+      <div class="rowbar">
+        <button type="button" class="btn" id="top-tasa">Elegir los 5 de mayor tasa</button>
+        <button type="button" class="btn" id="top-monto">Elegir los 5 de mayor monto</button>
+        <button type="button" class="btn" id="limpiar">Limpiar</button>
+      </div>
+    </div>
+    <div class="chips" id="chips-orden2" role="group" aria-label="Orden de la tabla">
+      <span class="hint">Ordenar por:</span>
+      <button type="button" class="chip" data-orden="tasa">Tasa esperada</button>
+      <button type="button" class="chip" data-orden="cred">Clientes con desembolso</button>
+      <button type="button" class="chip" data-orden="monto">Monto ilustrativo</button>
+    </div>
+    <p class="resumen" id="dec-resumen" aria-live="polite"></p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Priorizar</th><th>#</th><th>Perfil</th><th>Avance de cuotas</th><th>Deuda en el banco</th><th class="num">Clientes</th><th>Tasa esperada</th><th class="num">Con desembolso esperado</th><th class="num">Ticket mediano</th><th class="num">Monto ilustrativo</th></tr>
+        </thead>
+        <tbody id="rank-body" class="click"></tbody>
+        <tfoot id="rank-foot"></tfoot>
+      </table>
+    </div>
+    <div class="rowbar">
+      <button type="button" class="btn primary" id="aprobar">Aprobar el plan (perfiles completos)</button>
+      <button type="button" class="btn" id="copiar">Copiar el plan</button>
+      <button type="button" class="btn" id="constancia" disabled>Copiar la constancia</button>
+      <span class="status" id="dec-estado" role="status"></span>
+    </div>
+    <textarea id="csv-out" hidden readonly aria-label="Plan para copiar"></textarea>
+    <div class="blk">
+      <h3>Registro de decisiones <span class="tag">temporal</span></h3>
+      <p class="hint">Vive solo mientras esta página esté abierta: no identifica usuarios y no es una auditoría persistente. La constancia de aprobación se puede copiar y guardar; el registro permanente corresponde al sistema del banco.</p>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PASO 4 · ASISTENTE ============ -->
+<section class="panel" id="p-asistente" role="tabpanel" aria-labelledby="tab-asistente" hidden>
+  <div class="split">
+    <div class="card">
+      <div class="rowbar" style="justify-content:space-between">
+        <h2>Pregúntale al plan</h2>
+        <span class="pill" id="ia-estado">Comprobando conexión con el LLM…</span>
+      </div>
+      <div class="chips" id="rapidas" role="group" aria-label="Preguntas rápidas">
+        <button type="button" class="chip" data-q="primero">¿A qué perfiles ofrezco primero?</button>
+        <button type="button" class="chip" data-q="porque">¿Por qué este perfil?</button>
+        <button type="button" class="chip" data-q="llamadas">¿Cuántos registros menos selecciono?</button>
+        <button type="button" class="chip" data-q="cupo">¿Y si solo contacto a algunos?</button>
+        <button type="button" class="chip" data-q="banco">¿Cuántos créditos le traerá al banco?</button>
+        <button type="button" class="chip" data-q="fuente">¿De dónde sale el dato?</button>
+        <button type="button" class="chip" data-q="raro">¿Y si el mes viene raro?</button>
+        <button type="button" class="chip" data-q="plan">Resume mi plan</button>
+        <button type="button" class="chip" data-q="limites">¿Qué no sabe el modelo?</button>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <form class="ask" id="ask">
+        <input type="text" id="ask-txt" placeholder="Escribe tu pregunta sobre el plan del mes" aria-label="Pregunta para el asistente" autocomplete="off">
+        <button type="submit" class="btn primary" id="ask-btn">Preguntar</button>
+      </form>
+      <p class="hint">Las preguntas rápidas se responden con reglas sobre las cifras del plan. La pregunta libre la responde un LLM, que recibe solo la tabla agregada de 20 perfiles.</p>
+    </div>
+    <div class="card">
+      <h2>Guion para el asesor</h2>
+      <p class="sub" id="guion-sub"></p>
+      <pre class="guion" id="guion"></pre>
+      <div class="rowbar">
+        <button type="button" class="btn" id="guion-copiar">Copiar el guion</button>
+        <button type="button" class="btn" id="guion-ia">Redactarlo como WhatsApp con el LLM</button>
+        <span class="status" id="guion-estado" role="status"></span>
+      </div>
+      <p class="hint">Borrador: lo revisa una persona antes de usarlo. El consentimiento para contactos comerciales está <span class="tag">por verificar</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PASO 5 · VIGILANCIA ============ -->
+<section class="panel" id="p-vigilancia" role="tabpanel" aria-labelledby="tab-vigilancia" hidden>
+  <div class="card">
+    <h2>Margen de error del pronóstico por perfil</h2>
+    <p class="sub">Cuánto se aleja el pronóstico de lo real. <b>Menor es mejor.</b> Rojo = peor, verde = mejor.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Prueba</th><th class="num">Sin modelo<br><span class="hint">promedio de los meses</span></th><th class="num">Con nuestro modelo</th><th>En simple</th></tr></thead>
+        <tbody>
+          <tr><td>Agosto de 2025 (no visto)</td><td class="num malo">0,0246</td><td class="num bueno">0,0063</td><td>El error baja de 2,5 a 0,6 puntos por grupo</td></tr>
+          <tr class="key"><td>Octubre de 2025 · Kaggle privado</td><td class="num">—</td><td class="num bueno">0,005250</td><td>0,5 puntos de error por grupo · puesto 10 de 16</td></tr>
+          <tr><td>Octubre de 2025 · Kaggle público</td><td class="num">—</td><td class="num bueno">0,005529</td><td>0,6 puntos de error · puesto 1 de 16</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="three">
+    <div class="card">
+      <h3>Rutina de cada mes</h3>
+      <ol class="ruta"><li>Validar</li><li>¿Mes raro?</li><li>Plan</li><li>Aprobar</li><li>Medir y reentrenar</li></ol>
+    </div>
+    <div class="card">
+      <h3>Escala <span class="tag">medido</span></h3>
+      <div class="stats3">
+        <div class="stat"><div class="n">9 s</div><div class="c">1 millón de clientes puntuados</div></div>
+        <div class="stat"><div class="n">24 s</div><div class="c">octubre completo, de punta a punta</div></div>
+        <div class="stat"><div class="n">8 GB</div><div class="c">en una laptop común</div></div>
+      </div>
+      <p id="vig-ms" hidden></p>
+    </div>
+    <div class="card">
+      <h3>Límites conocidos</h3>
+      <ul>
+        <li>4 meses de historia; julio fue raro.</li>
+        <li>Probado en un solo mes.</li>
+        <li>Mide quién pedirá crédito, no si se aprueba ni si paga.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Cumplimiento</h3>
+      <ul>
+        <li>Datos agrupados: sin personas identificables.</li>
+        <li>Sin género, edad ni estado civil: el resultado casi no cambia.</li>
+        <li>La lista no sale del banco y decide una persona.</li>
+      </ul>
+      <p class="hint" hidden><span class="tag">por verificar</span> por el asesor legal. Esto no es asesoría legal.</p>
+    </div>
+    <div class="card">
+      <details class="fuentes"><summary>De dónde sale cada número</summary>
+      <ul class="hint" style="color:var(--ink)">
+        <li>Prueba histórica (registros seleccionados, clientes con desembolso, AUC), plan de octubre y ticket mediano: <span class="num">src/valor_negocio.py</span> → <span class="num">reports/valor_negocio/resultados.json</span>. Reproducido el 5-dic-2026 en otra laptop del equipo, con resultado idéntico.</li>
+        <li>Azar esperado, 34&nbsp;257 y 3&nbsp;980: proporción que se calcula en esta página (la mitad de 68&nbsp;514 y el 30&nbsp;% de 13&nbsp;267). El script sortea una sola vez y obtiene 34&nbsp;288 y 3&nbsp;945; el equipo usa el valor esperado.</li>
+        <li>Tasas del plan base: <span class="num">Envio_Reto_2_antiJulio75_nivel_196.csv</span>, el envío final. <span class="num">Modelo_Reto_2_final.py</span> lo reprodujo byte a byte el 5-dic-2026.</li>
+        <li>Clientes por perfil, ticket mediano y tasas por perfil y por mes: comprobados contra los archivos de Kaggle con <span class="num">verificar_mvp.py (script del equipo)</span> el 5-dic-2026.</li>
+        <li>Errores 0,0246 y 0,0063: los imprime <span class="num">Modelo_Reto_2_final.py</span> al ejecutarse.</li>
+        <li>Puntajes y puestos: ranking de Kaggle.</li>
+        <li>Escala: <span class="num">escala_medida.py (script del equipo)</span> y su registro, corrida del 5-dic-2026 a las 11:27 en una laptop AMD de 6 núcleos y 7,3&nbsp;GB. Tiempos en otra laptop del equipo: <span class="num">constancia de ejecución del equipo</span>.</li>
+        <li>Prueba sin variables sensibles y alerta de julio: <span class="num">mvp_datos.py (script del equipo)</span>. Reproducido el 5-dic-2026 en otra laptop del equipo.</li>
+        <li>Márgenes ±, nivel efectivo, regla de alerta e interpolación: se calculan en esta página.</li>
+      </ul>
+      <p class="hint">Esta página no vuelve a ejecutar los modelos: muestra sus resultados.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="aviso" hidden>
+  <b>Predicción de apoyo a la decisión</b>
+  <span id="aviso-txt"></span>
+</footer>
+
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var VERSION = 'v0.5', FECHA = '5-dic-2026';
+
+  /* ---------- Datos agregados (20 perfiles). Ninguna persona identificable. ---------- */
+  var Z = 1.645; // intervalo de 90 %
+  var IDS = [];
+  for (var q = 1; q <= 20; q++) IDS.push('P' + (q < 10 ? '0' : '') + q);
+  var AV = ['Menos de 25 %', '25 a 45 %', '45 a 65 %', '65 % o más'];
+  var SW = ['0 a 25 %', '25 a 50 %', '50 a 75 %', '75 a menos de 100 %', '100 %'];
+  var AV_C = ['< 25 %', '25–45 %', '45–65 %', '≥ 65 %'];
+  var SW_C = ['0–25 %', '25–50 %', '50–75 %', '75–<100 %', '100 %'];
+  // Clientes del corte de septiembre de 2025 por perfil (suman 68 248).
+  var CLIENTES = [2178, 2334, 2655, 5072, 5036, 4378, 3505, 3319, 4263, 6296, 3056, 2255, 2079, 2284, 4655, 4498, 2190, 1632, 1498, 5065];
+  // Tasa estimada de octubre: envío final antiJulio75 con nivel 0,196.
+  var TASA = [0.241660, 0.218876, 0.220221, 0.227206, 0.096462, 0.244192, 0.226256, 0.220749, 0.209054, 0.091652, 0.270499, 0.254973, 0.215179, 0.191935, 0.101410, 0.296800, 0.249698, 0.249556, 0.214791, 0.134900];
+  // Ticket mediano histórico por perfil en la entidad, en soles (resultados_valor.json; unidad según el diccionario, variable 24). El monto es ilustrativo: no es ingreso, captación ni presupuesto.
+  var TICKET = [7308.75, 11063.675, 15333.3333, 20000, 19000, 4066.6667, 5000, 6000, 8666.6667, 6671.4286, 4000, 5000, 6500, 9000, 6250, 4479.1667, 5500, 6750, 8500, 6500];
+  var MESES = [
+    { corto: 'May', nombre: 'Mayo de 2025', global: 18.16 },
+    { corto: 'Jun', nombre: 'Junio de 2025', global: 18.21 },
+    { corto: 'Jul', nombre: 'Julio de 2025', global: 28.40 },
+    { corto: 'Ago', nombre: 'Agosto de 2025', global: 19.36 }
+  ];
+  // Tasa de desembolso de cada perfil por mes de corte, en %.
+  var TASAS_MES = [
+    [23.04, 22.02, 38.72, 24.66], [21.44, 19.56, 33.24, 22.84], [21.09, 20.81, 33.19, 22.22], [21.71, 22.09, 33.32, 21.75], [8.43, 9.34, 13.65, 9.27],
+    [23.79, 22.70, 37.35, 24.81], [21.50, 21.58, 36.63, 24.09], [22.00, 20.48, 34.49, 22.64], [19.80, 20.08, 32.05, 20.46], [8.22, 9.18, 12.41, 8.61],
+    [24.33, 25.58, 38.75, 27.53], [22.55, 24.32, 38.38, 26.21], [21.12, 20.91, 33.88, 20.89], [18.95, 16.72, 30.43, 20.33], [9.64, 9.21, 12.55, 9.41],
+    [28.34, 26.29, 40.02, 28.41], [23.68, 23.54, 35.99, 26.39], [22.73, 23.50, 35.40, 24.65], [20.07, 21.16, 29.73, 20.25], [11.09, 12.87, 15.08, 12.33]
+  ];
+  var RAMPA = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
+  var UMBRAL_PP = 3; // regla de alerta propuesta
+
+  /* Backtest de agosto de 2025 (entrenado con may-jun-jul). Fuente: reports/valor_negocio/resultados.json.
+     pts = [registros seleccionados, clientes que tomaron un crédito] en los cortes de 10 a 50 % de la base;
+     meta = registros para llegar a 30, 50 y 70 % de esos clientes.
+     El azar es el VALOR ESPERADO: k registros al azar contienen k × 13 267 / 68 514 clientes con desembolso.
+     No se usa el sorteo único del script (34 288 y 3 945). */
+  var BT = {
+    clientes: 68514, creditos: 13267,
+    metodos: [
+      { id: 'azar', nombre: 'Al azar (valor esperado)', corto: 'Al azar', auc: 0.5, pts: [], meta: {} },
+      { id: 'perfil', nombre: 'Por perfil (este panel)', corto: 'Por perfil', auc: 0.619, pts: [[6851, 1921], [13703, 3674], [20554, 5387], [27406, 6959], [34257, 8451]], meta: { 30: 14936, 50: 25849, 70: 37938 } },
+      { id: 'logit', nombre: 'Regresión logística', corto: 'Regresión logística', auc: 0.709, pts: [[6851, 3026], [13703, 5219], [20554, 7078], [27406, 8568], [34257, 9854]], meta: { 30: 9629, 50: 18780, 70: 31134 } },
+      { id: 'lgb', nombre: 'LightGBM por cliente', corto: 'LightGBM por cliente', auc: 0.739, pts: [[6851, 3417], [13703, 5730], [20554, 7554], [27406, 9048], [34257, 10227]], meta: { 30: 8298, 50: 16822, 70: 28643 } }
+    ]
+  };
+  [6851, 13703, 20554, 27406, 34257].forEach(function (k) { BT.metodos[0].pts.push([k, k * BT.creditos / BT.clientes]); });
+  [30, 50, 70].forEach(function (k) { BT.metodos[0].meta[k] = Math.round(k * BT.clientes / 100); });
+  var MET = {};
+  BT.metodos.forEach(function (m) {
+    var pts = [[0, 0]].concat(m.pts);
+    if (m.id !== 'azar') [30, 50, 70].forEach(function (k) { pts.push([m.meta[k], Math.ceil(k * BT.creditos / 100)]); });
+    pts.sort(function (a, b) { return a[0] - b[0]; });
+    m.curva = pts;
+    MET[m.id] = m;
+  });
+  var BASE_BT = BT.creditos / BT.clientes;
+
+  // nivel: null = el nivel propio de la tabla (tasas sin reescalar). Un número = escenario elegido por una persona.
+  var estado = {
+    tab: 'mes', nivel: null, orden: 'tasa', sel: 'P16', elegidos: {}, aprobado: false, log: [], aprobaciones: 0, constancia: null, nTabla: 0,
+    meta: 50, llamadas: 20554, minutos: 1, costo: 1, obs: null, tabla: null, cupo: 100
+  };
+
+  /* ---------- Utilidades ---------- */
+  function $(id) { return document.getElementById(id); }
+  function nf(x, d) {
+    var s = Math.abs(x).toFixed(d || 0).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return (x < 0 && Number(Math.abs(x).toFixed(d || 0)) !== 0 ? '−' : '') + s.join(',');
+  }
+  function pct(p, d) { return nf(p * 100, d == null ? 1 : d) + ' %'; }
+  function soles(x) {
+    if (x >= 1e6) return 'S/ ' + nf(x / 1e6, 1) + ' M';
+    return 'S/ ' + nf(x);
+  }
+  function lista(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
+  function deCada(p) {
+    if (p >= 0.15) return nf(p * 10) + ' de cada 10';
+    return '1 de cada ' + nf(1 / p);
+  }
+  function mediana(a) {
+    var b = a.slice().sort(function (x, y) { return x - y; }), n = b.length;
+    return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2;
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function hora() {
+    var d = new Date();
+    function z(v) { return (v < 10 ? '0' : '') + v; }
+    return z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());
+  }
+  function anotar(txt) { estado.log.unshift({ t: hora(), txt: txt }); if (estado.log.length > 12) estado.log.pop(); }
+
+  /* ---------- Cálculo del plan: tasa del perfil × ajuste de nivel ---------- */
+  function plan() {
+    var n = estado.tabla ? estado.tabla.clientes : CLIENTES;
+    var t = estado.tabla ? estado.tabla.tasa : TASA;
+    var tk = estado.tabla ? estado.tabla.ticket : TICKET;
+    var total = 0, cred0 = 0, i;
+    for (i = 0; i < 20; i++) { total += n[i]; cred0 += n[i] * t[i]; }
+    // Nivel pedido. Con nivel null se usa el propio de la tabla y las tasas quedan tal como llegaron (k = 1).
+    // Solo se reescala cuando una persona elige un escenario con el deslizador o con un botón.
+    var nivel0 = cred0 / total, propio = estado.nivel == null;
+    var L = propio ? nivel0 : estado.nivel / 100, k = propio ? 1 : L / nivel0, topados = [];
+    var filas = IDS.map(function (id, j) {
+      var p = Math.min(1, t[j] * k), cred = n[j] * p;
+      if (t[j] * k > 1) topados.push(id);
+      var ticket = tk && tk[j] > 0 ? tk[j] : null;
+      return { id: id, i: j, n: n[j], p: p, mult: 0, cred: cred, sd: Math.sqrt(n[j] * p * (1 - p)), ticket: ticket, monto: ticket ? cred * ticket : null, eleg: !!estado.elegidos[id], rank: 0 };
+    });
+    var hayMonto = filas.every(function (r) { return r.monto != null; });
+    var porTasa = filas.slice().sort(function (a, b) { return b.p - a.p || a.i - b.i; });
+    porTasa.forEach(function (r, j) { r.rank = j + 1; });
+    var clave = estado.orden === 'monto' && hayMonto ? 'monto' : estado.orden === 'cred' ? 'cred' : 'p';
+    var orden = filas.slice().sort(function (a, b) { return b[clave] - a[clave] || a.i - b.i; });
+    var credTotal = 0, montoTotal = 0, eN = 0, eCred = 0, eMonto = 0, eVar = 0, eIds = [];
+    filas.forEach(function (r) {
+      credTotal += r.cred; if (hayMonto) montoTotal += r.monto;
+      if (r.eleg) { eN += r.n; eCred += r.cred; eVar += r.n * r.p * (1 - r.p); if (hayMonto) eMonto += r.monto; eIds.push(r.id); }
+    });
+    // Nivel efectivo: el que queda después del tope de 100 % por perfil. Si ningún perfil llega al tope, es igual al pedido.
+    var Lefe = credTotal / total;
+    filas.forEach(function (r) { r.mult = r.p / Lefe; });
+    return { filas: filas, orden: orden, porTasa: porTasa, total: total, L: L, Lefe: Lefe, k: k, propio: propio, topados: topados, nivel0: nivel0, credTotal: credTotal, montoTotal: hayMonto ? montoTotal : null, hayMonto: hayMonto,
+      eN: eN, eCred: eCred, eSd: Math.sqrt(eVar), eMonto: hayMonto ? eMonto : null, eIds: eIds, eAzar: eN * Lefe };
+  }
+
+  /* ---------- Backtest: clientes que tomaron un crédito según los registros seleccionados ---------- */
+  function creditosEn(m, llamadas) {
+    if (m.id === 'azar') return llamadas * BT.creditos / BT.clientes; // valor esperado, no un sorteo
+    var pts = m.curva;
+    for (var i = 1; i < pts.length; i++) {
+      if (llamadas <= pts[i][0]) {
+        var a = pts[i - 1], b = pts[i];
+        return a[1] + (b[1] - a[1]) * (llamadas - a[0]) / (b[0] - a[0]);
+      }
+    }
+    return pts[pts.length - 1][1];
+  }
+
+  /* ---------- Paso 1 ---------- */
+  function pintarMes(c) {
+    var az = MET.azar.meta[50], lg = MET.lgb.meta[50];
+    $('h-azar').textContent = nf(az);
+    $('h-lgb').textContent = nf(lg);
+    $('h-lgb-cap').textContent = 'registros para la misma mitad: ' + nf(az - lg) + ' menos (−' + nf((1 - lg / az) * 100, 1) + ' %)';
+    $('h-fuente').textContent = 'Prueba con agosto de 2025, que el modelo no vio: ' + nf(BT.clientes) + ' clientes, ' + nf(BT.creditos) + ' tomaron crédito (' + pct(BASE_BT) + ').';
+
+    var min = Infinity, max = -Infinity, conTicket = 0;
+    c.filas.forEach(function (r) { if (r.p < min) min = r.p; if (r.p > max) max = r.p; if (r.ticket) conTicket++; });
+    $('mes-base').textContent = estado.tabla
+      ? 'Tabla cargada por el usuario: ' + nf(c.total) + ' clientes en 20 perfiles.'
+      : 'Septiembre de 2025 → plan para octubre.';
+    var checks = [
+      [true, '20 de 20 perfiles'],
+      [c.total > 0, nf(c.total) + ' clientes'],
+      [min > 0 && max < 1, 'Tasas de ' + pct(min) + ' a ' + pct(max)],
+      [true, 'Nivel ' + pct(c.nivel0)],
+      [conTicket === 20, conTicket === 20 ? 'Monto típico en 20 de 20' : 'Monto típico en ' + conTicket + ' de 20']
+    ];
+    $('mes-checks').innerHTML = checks.map(function (k) { return '<li><span class="ck' + (k[0] ? '' : ' no') + '">' + (k[0] ? '✓' : '✗') + '</span><span>' + esc(k[1]) + '</span></li>'; }).join('');
+
+    // Nivel por mes y alerta
+    var vals = MESES.map(function (m) { return m.global; }), med = mediana(vals), YMAX = 32;
+    var barras = MESES.map(function (m) { return { corto: m.corto, nombre: m.nombre, v: m.global, nuevo: false }; });
+    if (estado.obs != null) barras.push({ corto: 'Nuevo', nombre: 'Mes nuevo', v: estado.obs, nuevo: true });
+    var gl = '';
+    [0, 10, 20, 30].forEach(function (g) { gl += '<div class="gl' + (g === 0 ? ' base' : '') + '" style="bottom:' + (g / YMAX * 100) + '%"><span>' + g + ' %</span></div>'; });
+    var cols = '', xl = '';
+    barras.forEach(function (b) {
+      var raro = Math.abs(b.v - med) > UMBRAL_PP;
+      cols += '<div class="col"><span class="val">' + nf(b.v, 1) + '</span><div class="mbar ' + (raro ? 'raro' : 'gris') + '" tabindex="0" style="height:' + (Math.min(b.v, YMAX) / YMAX * 100) + '%"' +
+        ' aria-label="' + esc(b.nombre) + ': ' + nf(b.v, 1) + ' %"' +
+        ' data-tip="' + esc(b.nombre) + '|Tasa de toda la base: ' + nf(b.v, 1) + ' %|' + (raro ? 'Atípico: ' : 'Normal: ') + (b.v - med >= 0 ? '+' : '') + nf(b.v - med, 1) + ' puntos frente a la mediana"></div></div>';
+      xl += '<span>' + esc(b.corto) + '<b>' + (raro ? 'atípico' : 'normal') + '</b></span>';
+    });
+    var grid = 'repeat(' + barras.length + ', 1fr)';
+    $('mes-plot').innerHTML = gl + '<div class="cols" style="grid-template-columns:' + grid + '">' + cols + '</div><div class="ref" style="bottom:' + (med / YMAX * 100) + '%"></div>';
+    $('mes-xl').style.gridTemplateColumns = grid;
+    $('mes-xl').innerHTML = xl;
+    $('mes-med').textContent = 'Línea punteada = mediana de los meses conocidos (' + nf(med, 1) + ' %)';
+    var v = $('mes-veredicto');
+    if (estado.obs == null) {
+      v.className = 'sub';
+      v.textContent = 'Escribe la tasa que va mostrando el mes nuevo para saber si el panel lo marcaría.';
+    } else if (Math.abs(estado.obs - med) > UMBRAL_PP) {
+      v.className = 'alerta';
+      v.innerHTML = '<b>Mes atípico.</b> ' + nf(estado.obs, 1) + ' % está a ' + nf(Math.abs(estado.obs - med), 1) + ' puntos de la mediana. No se promedia con los demás: se mantiene el reparto entre perfiles y se replanifica el nivel en el paso 2.';
+    } else {
+      v.className = 'resumen';
+      v.textContent = 'Mes normal. ' + nf(estado.obs, 1) + ' % está a ' + nf(Math.abs(estado.obs - med), 1) + ' puntos de la mediana. El plan base sigue vigente.';
+    }
+  }
+
+  /* ---------- Paso 2 ---------- */
+  function rampaActual() {
+    var oscuro = getComputedStyle(document.documentElement).getPropertyValue('--modo').trim() === 'oscuro';
+    return oscuro ? RAMPA.slice(0, 11).reverse() : RAMPA.slice(1);
+  }
+  function tinta(hex) {
+    var c = [1, 3, 5].map(function (k) {
+      var v = parseInt(hex.substr(k, 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    var lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    return (lum + 0.05) / 0.0533 >= 1.05 / (lum + 0.05) ? '#0b0b0b' : '#ffffff';
+  }
+
+  function pintarPlan(c) {
+    var nv = c.L * 100, n0 = c.nivel0 * 100, sl = $('nivel');
+    sl.min = Math.min(15, Math.floor(n0), Math.floor(nv)); sl.max = Math.max(30, Math.ceil(n0), Math.ceil(nv));
+    sl.value = nv.toFixed(1);
+    $('nivel-out').textContent = nf(nv, 1) + ' %';
+    $('chip-propio').textContent = (estado.tabla ? 'Nivel de la tabla · ' : 'Plan base · ') + nf(n0, 1) + ' %';
+    marcar('chips-nivel', 'data-nivel', function (v) { return v === 'propio' ? Math.abs(nv - n0) < 0.05 : Math.abs(Number(v) - nv) < 0.05; });
+    marcar('chips-orden', 'data-orden', function (v) { return v === estado.orden; });
+    marcar('chips-orden2', 'data-orden', function (v) { return v === estado.orden; });
+    $('nivel-nota').textContent = c.propio
+      ? (estado.tabla ? 'Tasas de la tabla cargada, tal como llegaron.' : 'Tasas del envío final, tal como se entregaron.')
+      : 'Escenario elegido por una persona: cada tasa se multiplica por ' + nf(c.k, 3) + ' para llevar el nivel de ' + pct(c.nivel0) + ' a ' + pct(c.L) + '.' +
+        (c.topados.length ? ' ' + lista(c.topados) + (c.topados.length === 1 ? ' llega' : ' llegan') + ' al tope de 100 %: el nivel efectivo es ' + pct(c.Lefe, 2) + '.' : '');
+
+    $('k-cli').textContent = nf(c.total);
+    $('k-cli-cap').textContent = estado.tabla ? 'Tabla cargada por el usuario.' : 'Corte de septiembre de 2025.';
+    $('k-cred').textContent = nf(c.credTotal);
+    $('k-cred-cap').textContent = c.topados.length
+      ? 'Nivel pedido ' + pct(c.L) + ' · nivel efectivo ' + pct(c.Lefe, 2) + ' · ' + nf(c.total) + ' clientes × ' + pct(c.Lefe, 2) + '. En cualquier entidad.'
+      : 'En cualquier banco: ' + pct(c.Lefe) + ' de los clientes.';
+    $('k-monto').textContent = c.hayMonto ? soles(c.montoTotal) : '—';
+    $('k-monto-cap').textContent = c.hayMonto ? 'Referencia: clientes × monto típico del grupo.' : 'La tabla no trae ticket mediano.';
+    $('k-eleg').textContent = c.eIds.length + (c.eIds.length === 1 ? ' perfil' : ' perfiles');
+    $('k-eleg-cap').textContent = c.eIds.length ? nf(c.eN) + ' registros; unos ' + nf(c.eCred) + ' con desembolso esperado.' : 'Marca perfiles en la tabla o en su caso.';
+
+    // Matriz
+    var clave = estado.orden === 'monto' && c.hayMonto ? 'monto' : estado.orden === 'cred' ? 'cred' : 'p';
+    var rk = {}; c.orden.forEach(function (r, j) { rk[r.id] = j + 1; });
+    var fmtV = function (r) { return clave === 'monto' ? 'S/ ' + nf(r.monto / 1e6, 2) + ' M' : clave === 'cred' ? nf(r.cred) : pct(r.p); };
+    $('heat-tit').textContent = clave === 'monto' ? 'Monto ilustrativo por perfil (puesto #)' : clave === 'cred' ? 'Clientes con desembolso esperado por perfil (puesto #)' : 'Tasa esperada por perfil (puesto #)';
+    var min = Infinity, max = -Infinity;
+    c.filas.forEach(function (r) { if (r[clave] < min) min = r[clave]; if (r[clave] > max) max = r[clave]; });
+    var ramp = rampaActual();
+    var html = '<div class="h">Avance de cuotas</div>';
+    SW_C.forEach(function (s) { html += '<div class="h">' + s + '</div>'; });
+    for (var fi = 0; fi < 4; fi++) {
+      html += '<div class="h rh">' + AV_C[fi] + '</div>';
+      for (var ci = 0; ci < 5; ci++) {
+        var r = c.filas[fi * 5 + ci];
+        var t = max > min ? (r[clave] - min) / (max - min) : 0.5;
+        var bg = ramp[Math.round(t * (ramp.length - 1))];
+        html += '<button type="button" class="c" data-id="' + r.id + '" aria-pressed="' + (r.id === estado.sel) + '"' +
+          ' style="background:' + bg + ';color:' + tinta(bg) + '"' +
+          ' aria-label="' + r.id + ', avance ' + AV[fi] + ', deuda en el banco ' + SW[ci] + ', tasa esperada ' + pct(r.p) + (r.eleg ? '. En la campaña' : '') + '"' +
+          ' data-tip="' + r.id + ' · ' + pct(r.p) + '|' + nf(r.n) + ' clientes, unos ' + nf(r.cred) + ' con desembolso esperado|' + (r.eleg ? 'En la campaña' : 'Fuera de la campaña') + '">' +
+          '<span class="id">' + r.id + ' <span class="rk">#' + rk[r.id] + '</span>' + (r.eleg ? '<span class="mk"></span>' : '') + '</span>' +
+          '<span class="v">' + fmtV(r) + '</span></button>';
+      }
+    }
+    $('heat').innerHTML = html;
+    var sw = '';
+    ramp.forEach(function (h) { sw += '<i style="background:' + h + '"></i>'; });
+    $('heat-key').innerHTML = '<span class="k"><span class="num">' + pct(min) + '</span><span class="ramp">' + sw + '</span><span class="num">' + pct(max) + '</span></span>' +
+      '<span class="k"><span class="mk"></span>Perfil elegido para la campaña</span>';
+
+    pintarDetalle(c);
+
+    // Tabla
+    var maxP = c.porTasa[0].p || 1;
+    $('rank-body').innerHTML = c.orden.map(function (r, j) {
+      var fi2 = Math.floor(r.i / 5), ci2 = r.i % 5;
+      return '<tr data-id="' + r.id + '" class="' + (r.eleg ? 'in' : '') + (r.id === estado.sel ? ' sel' : '') + '">' +
+        '<td><input type="checkbox" data-eleg="' + r.id + '"' + (r.eleg ? ' checked' : '') + ' aria-label="Priorizar el contacto del perfil ' + r.id + '"></td>' +
+        '<td class="num">' + (j + 1) + '</td>' +
+        '<td><button type="button" class="pbtn" data-id="' + r.id + '" aria-label="Ver el caso de ' + r.id + '">' + r.id + '</button></td>' +
+        '<td>' + AV[fi2] + '</td><td>' + SW[ci2] + '</td>' +
+        '<td class="num">' + nf(r.n) + '</td>' +
+        '<td><div class="tb"><div class="trk"><div class="bar" style="width:' + (r.p / maxP * 100) + '%"></div></div><span class="num">' + pct(r.p) + '</span></div></td>' +
+        '<td class="num">' + nf(r.cred) + ' <span class="pm">± ' + nf(Z * r.sd) + '</span></td>' +
+        '<td class="num">' + (r.ticket ? nf(r.ticket) : '—') + '</td>' +
+        '<td class="num">' + (r.monto != null ? soles(r.monto) : '—') + '</td></tr>';
+    }).join('');
+    $('rank-foot').innerHTML = '<tr><td colspan="5">Toda la base</td><td class="num">' + nf(c.total) + '</td><td><span class="num">' + pct(c.Lefe, c.topados.length ? 2 : 1) + '</span></td><td class="num">' + nf(c.credTotal) + '</td><td></td><td class="num">' + (c.hayMonto ? soles(c.montoTotal) : '—') + '</td></tr>';
+
+    // Resumen de la decisión
+    var s;
+    if (!c.eIds.length) s = 'Todavía no hay perfiles elegidos. Marca qué perfiles priorizar este mes.';
+    else {
+      s = 'Campaña: ' + lista(c.eIds) + '. La aprobación cubre los perfiles completos: ' + nf(c.eN) + ' registros (' + nf(c.eN / c.total * 100) + ' % de la base) y unos ' + nf(c.eCred) + ' clientes con desembolso esperado en cualquier entidad (' + nf(c.eCred / c.credTotal * 100, 1) + ' % de los del mes). ' +
+        'Con los mismos registros elegidos al azar se esperarían ' + nf(c.eAzar) + '.';
+      if (c.hayMonto) s += ' Monto ilustrativo: ' + soles(c.eMonto) + ' (desembolsos esperados en cualquier entidad × ticket mediano histórico). No es lo que desembolsaría este banco.';
+    }
+    $('dec-resumen').textContent = s;
+    $('aprobar').disabled = !c.eIds.length;
+    $('constancia').disabled = !estado.constancia;
+    var est = $('dec-estado');
+    est.className = 'status' + (estado.aprobado ? ' ok' : '');
+    est.textContent = estado.aprobado
+      ? 'Plan aprobado por una persona: ' + estado.constancia.id + ', ' + estado.constancia.hora + '.'
+      : (c.eIds.length ? 'Plan en borrador: falta la aprobación.' + (estado.constancia ? ' La constancia guardada es de ' + estado.constancia.id + ', anterior a estos cambios.' : '') : '');
+    $('log').innerHTML = estado.log.length
+      ? estado.log.map(function (l) { return '<li><time>' + l.t + '</time><span>' + esc(l.txt) + '</span></li>'; }).join('')
+      : '<li><span class="hint">Aquí se anota qué cambió y cuándo, mientras esta página siga abierta.</span></li>';
+  }
+
+  function pintarDetalle(c) {
+    var r = c.filas[IDS.indexOf(estado.sel)], fi = Math.floor(r.i / 5), ci = r.i % 5;
+    var html = '<div class="d-head"><h3>' + r.id + '</h3>' + (r.eleg ? '<span class="pill ok">En la campaña</span>' : '<span class="pill">Fuera de la campaña</span>') + '<span class="sub">Puesto ' + r.rank + ' de 20 por tasa</span></div>' +
+      '<div class="caso"><b>Juanito, cliente de ejemplo</b>' +
+      '<span>Juanito es un cliente ficticio de este perfil: avance de cuotas ' + AV[fi].toLowerCase() + ' y ' + SW[ci].toLowerCase() + ' de su deuda en este banco. ' +
+      '<b>' + deCada(r.p) + '</b> clientes como él tomarán un crédito el próximo mes, en alguna entidad. En toda la base son ' + deCada(c.Lefe) + '.</span>' +
+      '<div class="rowbar"><button type="button" class="btn' + (r.eleg ? '' : ' primary') + '" id="det-eleg">' + (r.eleg ? 'Quitar ' + r.id + ' de la campaña' : 'Priorizar el contacto de ' + r.id) + '</button></div></div>' +
+      '<dl class="facts">' +
+      '<dt>Clientes</dt><dd class="num">' + nf(r.n) + '</dd>' +
+      '<dt>Tasa esperada</dt><dd class="num">' + pct(r.p) + ' <span class="pm">± ' + nf(Z * Math.sqrt(r.p * (1 - r.p) / r.n) * 100, 1) + ' pts</span></dd>' +
+      '<dt>Con desembolso esperado</dt><dd class="num">' + nf(r.cred) + ' <span class="pm">± ' + nf(Z * r.sd) + '</span></dd>' +
+      '<dt>Ticket mediano</dt><dd class="num">' + (r.ticket ? nf(r.ticket) : '—') + '</dd>' +
+      '<dt>Monto ilustrativo</dt><dd class="num">' + (r.monto != null ? soles(r.monto) : '—') + '</dd>' +
+      '</dl>' +
+      '<div class="ctl"><label class="main" for="cupo">Simulación: si solo se contacta a algunos clientes de ' + r.id + ' <span class="tag">no cambia el plan</span></label>' +
+      '<div class="ctl-row"><input type="number" id="cupo" min="1" max="' + r.n + '" step="1" value="' + (estado.cupo == null ? '' : estado.cupo) + '">' +
+      '<span class="hint" id="cupo-out" aria-live="polite">' + textoCupo(r) + '</span></div></div>';
+    if (!estado.tabla) {
+      var YMAX = 1.8, rel = TASAS_MES[r.i].map(function (v, k) { return v / MESES[k].global; });
+      var lo = Math.min.apply(null, rel), hi = Math.max.apply(null, rel), gl = '';
+      [0, 0.5, 1, 1.5].forEach(function (g) { gl += '<div class="gl' + (g === 0 ? ' base' : '') + '" style="bottom:' + (g / YMAX * 100) + '%"><span>' + nf(g, 1) + '×</span></div>'; });
+      var cols = '', xl = '';
+      rel.forEach(function (v, k) {
+        cols += '<div class="col"><div class="mbar" tabindex="0" style="height:' + (Math.min(v, YMAX) / YMAX * 100) + '%"' +
+          ' aria-label="' + MESES[k].nombre + ': ' + nf(v, 2) + ' veces el promedio"' +
+          ' data-tip="' + MESES[k].nombre + '|Perfil ' + nf(TASAS_MES[r.i][k], 1) + ' %, toda la base ' + nf(MESES[k].global, 1) + ' %|' + nf(v, 2) + ' veces el promedio"></div></div>';
+        xl += '<span>' + MESES[k].corto + '<b>' + nf(v, 2) + '×</b></span>';
+      });
+      html += '<div class="mchart"><h3>Su ventaja se mantiene, también en julio</h3>' +
+        '<div class="keyrow"><span class="k"><span class="sw-bar"></span>Tasa del perfil ÷ tasa de toda la base</span>' +
+        '<span class="k"><span class="sw-dash"></span>Plan: ' + nf(r.mult, 2) + '×</span></div>' +
+        '<div class="plot">' + gl + '<div class="cols">' + cols + '</div><div class="ref" style="bottom:' + (Math.min(r.mult, YMAX) / YMAX * 100) + '%"></div></div>' +
+        '<div class="xl">' + xl + '</div></div>' +
+        '<p class="sub">Entre mayo y agosto estuvo entre ' + nf(lo, 2) + ' y ' + nf(hi, 2) + ' veces el promedio de la base.</p>';
+    }
+    html += '<p class="hint">La lectura de filas y columnas sale de las variables AVANCE_CUO_TOT y SOW_ENT; falta confirmarla con el diccionario de datos.</p>';
+    $('detalle').innerHTML = html;
+  }
+
+  /* Cupo dentro de un perfil: lo calcula el panel, no el LLM. Rechaza vacíos, decimales, negativos y cupos mayores que el perfil. */
+  function cupoValido(r) {
+    var v = estado.cupo;
+    return v != null && isFinite(v) && v >= 1 && v <= r.n && Math.floor(v) === v;
+  }
+  function textoCupo(r) {
+    if (!cupoValido(r)) return 'Escribe un número entero entre 1 y ' + nf(r.n) + ', los clientes de ' + r.id + '.';
+    return 'Elegidos al azar dentro del perfil: ' + nf(estado.cupo * r.p, 2) + ' con desembolso esperado, en cualquier entidad. No es el efecto de contactarlos. La aprobación del plan cubre el perfil completo: ' + nf(r.n) + ' registros y unos ' + nf(r.cred, 2) + ' con desembolso esperado.';
+  }
+
+  /* ---------- Paso 3 ---------- */
+  function pintarLlamadas() {
+    marcar('chips-meta', 'data-meta', function (v) { return Number(v) === estado.meta; });
+    var az = MET.azar.meta[estado.meta], cuanto = estado.meta === 50 ? 'la mitad' : 'el ' + estado.meta + ' %';
+    $('meta-body').innerHTML = BT.metodos.map(function (m) {
+      var k = m.meta[estado.meta], d = az - k;
+      return '<tr class="' + (m.id === 'lgb' ? 'key' : '') + '" data-tip="' + m.nombre + '|' + nf(k) + ' registros seleccionados: ' + nf(k / BT.clientes * 100, 1) + ' % de la base|' + (m.id === 'azar' ? 'Comparador: valor esperado, no un sorteo' : nf(d) + ' menos que al azar esperado') + '"><td>' + m.nombre + '</td><td class="num">' + nf(k) + '</td>' +
+        '<td class="num">' + (m.id === 'azar' ? '—' : '−' + nf(d / az * 100, 1) + ' %') + '</td></tr>';
+    }).join('');
+    var lg = MET.lgb.meta[estado.meta], pf = MET.perfil.meta[estado.meta], dif = az - lg;
+    $('meta-resumen').textContent = 'Para llegar a ' + cuanto + ' de los clientes que tomaron un crédito se habrían seleccionado ' + nf(az) + ' registros al azar (valor esperado) o ' + nf(lg) + ' con el modelo por cliente: ' + nf(dif) + ' menos (−' + nf(dif / az * 100, 1) + ' %). Ordenando solo por perfil, como hace este panel con datos agregados, ' + nf(pf) + ' (−' + nf((1 - pf / az) * 100, 1) + ' %). Es una curva retrospectiva, no una garantía.';
+
+    // Escenario: registros convertidos en contactos. Los dos supuestos están a la vista y los fija el banco. No es un ahorro medido.
+    $('v-llam').textContent = nf(dif);
+    $('v-llam-cap').textContent = 'Para llegar a ' + cuanto + ' de los clientes con desembolso: ' + nf(az) + ' al azar esperado menos ' + nf(lg) + ' con el modelo. Esta diferencia sí está medida, en registros.';
+    var horas = dif * estado.minutos / 60;
+    $('v-horas').textContent = nf(Math.round(horas));
+    $('v-horas-cap').textContent = 'Si cada contacto toma ' + nf(estado.minutos, estado.minutos % 1 ? 1 : 0) + (estado.minutos === 1 ? ' minuto' : ' minutos') + '. Supuesto a la vista, no un dato.';
+    if (estado.costo != null) {
+      $('v-soles').textContent = 'S/ ' + nf(dif * estado.costo);
+      $('v-soles-cap').textContent = 'Si cada contacto cuesta S/ ' + nf(estado.costo, estado.costo % 1 ? 2 : 0) + '. Supuesto a la vista; no es un ahorro medido.';
+    } else {
+      $('v-soles').textContent = '—';
+      $('v-soles-cap').textContent = 'Escribe el costo de un contacto para ver el escenario.';
+    }
+
+    // Capacidad
+    $('llam').value = estado.llamadas;
+    $('llam-out').textContent = nf(estado.llamadas);
+    marcar('chips-llam', 'data-llam', function (v) { return Number(v) === estado.llamadas; });
+    var k2 = estado.llamadas, cl = creditosEn(MET.lgb, k2), cp = creditosEn(MET.perfil, k2), ca = creditosEn(MET.azar, k2);
+    $('c-lgb').textContent = nf(cl);
+    $('c-lgb-cap').textContent = k2 ? pct(cl / k2) + ' de los seleccionados tomó un crédito. Son el ' + nf(cl / BT.creditos * 100, 1) + ' % de todos los que lo tomaron.' : 'Sin registros seleccionados no hay resultado.';
+    $('c-perfil').textContent = nf(cp);
+    $('c-perfil-cap').textContent = k2 ? pct(cp / k2) + ' de los seleccionados.' : '';
+    $('c-azar').textContent = nf(ca);
+    $('c-azar-cap').textContent = k2 ? pct(ca / k2) + ' de los seleccionados: la tasa base del corte. No es un sorteo.' : '';
+    $('c-gan').textContent = (cl - ca >= 0.5 ? '+' : '') + nf(cl - ca);
+    $('c-gan-cap').textContent = ca > 0 ? '+' + nf((cl / ca - 1) * 100, 1) + ' % frente al azar esperado, +' + nf((cl / cp - 1) * 100, 1) + ' % frente al orden por perfil y +' + nf((cl / creditosEn(MET.logit, k2) - 1) * 100, 1) + ' % frente a la regresión logística, con los mismos ' + nf(k2) + ' registros (' + nf(k2 / BT.clientes * 100) + ' % de la base).' : '';
+
+    pintarCurva();
+  }
+
+  function pintarCurva() {
+    var W = 720, H = 430, ml = 58, mr = 132, mt = 34, mb = 56, XM = 52, YM = 80;
+    var pw = W - ml - mr, ph = H - mt - mb;
+    function X(v) { return ml + v / XM * pw; }
+    function Y(v) { return mt + ph - v / YM * ph; }
+    function px(k) { return k / BT.clientes * 100; }
+    function py(cr) { return cr / BT.creditos * 100; }
+    var s = '<defs><marker id="flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>';
+    [0, 20, 40, 60, 80].forEach(function (v) {
+      s += '<line class="g-grid" x1="' + ml + '" x2="' + (ml + pw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="g-tick" x="' + (ml - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + ' %</text>';
+    });
+    [0, 10, 20, 30, 40, 50].forEach(function (v) { s += '<text class="g-tick" x="' + X(v) + '" y="' + (mt + ph + 18) + '" text-anchor="middle">' + v + ' %</text>'; });
+    s += '<text class="g-axis" x="' + (ml + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">% de clientes contactados (primero los más probables) →</text>';
+    s += '<text class="g-axis" x="0" y="14">↑ % de los que tomaron crédito, encontrados</text>';
+    // Línea de la mitad y flecha de la diferencia
+    var xa = X(px(MET.azar.meta[50])), xl = X(px(MET.lgb.meta[50])), y50 = Y(50);
+    s += '<line class="g-half" x1="' + ml + '" x2="' + (ml + pw) + '" y1="' + y50 + '" y2="' + y50 + '"/>';
+    // Series
+    var dy = { azar: 4, perfil: 4, logit: 14, lgb: -2 };
+    ['azar', 'perfil', 'logit', 'lgb'].forEach(function (id) {
+      var m = MET[id], d = '', ult = null;
+      m.curva.forEach(function (p) {
+        var x = px(p[0]);
+        if (x > XM) return;
+        d += (d ? ' L' : 'M') + X(x).toFixed(1) + ',' + Y(py(p[1])).toFixed(1);
+        ult = p;
+      });
+      s += '<path class="g-s g-' + id + '" d="' + d + '"/>';
+      s += '<text class="g-lab' + (id === 'lgb' ? ' k' : id === 'azar' ? ' az' : '') + '" x="' + (X(px(ult[0])) + 10) + '" y="' + (Y(py(ult[1])) + dy[id]) + '">' + m.corto + '</text>';
+    });
+    s += '<line class="g-arrow" x1="' + (xa - 9) + '" x2="' + (xl + 11) + '" y1="' + y50 + '" y2="' + y50 + '" marker-end="url(#flecha)"/>';
+    s += '<text class="g-note" x="' + (ml + 14) + '" y="' + (mt + 26) + '">−' + nf((1 - MET.lgb.meta[50] / MET.azar.meta[50]) * 100, 1) + ' % de contactos</text>';
+    s += '<text class="g-lab" x="' + (ml + 14) + '" y="' + (mt + 48) + '">para encontrar a la mitad:</text>';
+    s += '<text class="g-lab k" x="' + (ml + 14) + '" y="' + (mt + 68) + '">' + nf(MET.azar.meta[50]) + ' → ' + nf(MET.lgb.meta[50]) + '</text>';
+    // Marcador de la capacidad elegida
+    if (estado.llamadas > 0) {
+      var xs = X(px(estado.llamadas));
+      s += '<line class="g-sel" x1="' + xs + '" x2="' + xs + '" y1="' + mt + '" y2="' + (mt + ph) + '"/>';
+      s += '<text class="g-tick" x="' + xs + '" y="' + (mt - 6) + '" text-anchor="middle">tu equipo: ' + nf(estado.llamadas) + '</text>';
+    }
+    // Puntos medidos, con detalle al pasar el cursor
+    ['azar', 'perfil', 'logit', 'lgb'].forEach(function (id) {
+      var m = MET[id];
+      m.pts.forEach(function (p) {
+        var cx = X(px(p[0])), cy = Y(py(p[1]));
+        var tip = m.nombre + '|' + nf(p[0]) + ' registros seleccionados (' + nf(px(p[0])) + ' % de la base)|' + nf(p[1]) + (id === 'azar' ? ' se esperan con crédito: ' : ' tomaron crédito: ') + nf(py(p[1]), 1) + ' % del total · ' + nf(p[1] / p[0] * 100, 1) + ' % de los seleccionados';
+        s += '<circle class="g-dot ' + (id === 'lgb' ? 'd-lgb' : 'd-gris') + '" cx="' + cx + '" cy="' + cy + '" r="' + (id === 'lgb' ? 5 : 4) + '"/>';
+        s += '<circle class="g-hit" tabindex="0" cx="' + cx + '" cy="' + cy + '" r="11" data-tip="' + esc(tip) + '" aria-label="' + esc(tip.replace(/\|/g, '. ')) + '"/>';
+      });
+    });
+    s += '<circle class="g-dot d-gris" cx="' + xa + '" cy="' + y50 + '" r="5"/><circle class="g-dot d-lgb" cx="' + xl + '" cy="' + y50 + '" r="6"/>';
+    $('gchart').innerHTML = s;
+    $('g-pie').textContent = 'Agosto de 2025 · ' + nf(BT.clientes) + ' clientes · ' + nf(BT.creditos) + ' tomaron crédito. Pasa el cursor por los puntos para ver el detalle.';
+  }
+
+  /* ---------- Paso 4: asistente ---------- */
+  function responder(q) {
+    var c = plan(), r = c.filas[IDS.indexOf(estado.sel)];
+    if (q === 'primero') {
+      var top = c.porTasa.slice(0, 5), n = 0, cr = 0;
+      top.forEach(function (x) { n += x.n; cr += x.cred; });
+      var t = 'Por tasa, empieza por ' + top[0].id + ': ' + nf(top[0].n) + ' clientes, tasa esperada ' + pct(top[0].p, 2) + ' y unos ' + nf(top[0].cred) + ' con desembolso esperado en todo el perfil. Le sigue ' + top[1].id + ' (' + pct(top[1].p, 2) + ').' +
+        '\nLos cinco primeros son ' + lista(top.map(function (x) { return x.id + ' (' + pct(x.p) + ')'; })) + '. Juntos son ' + nf(n) + ' clientes y unos ' + nf(cr) + ' con desembolso esperado, en cualquier entidad.' +
+        '\nEl orden sirve para priorizar el contacto; la elegibilidad la evalúa el banco.';
+      if (c.hayMonto) {
+        var pm = c.filas.slice().sort(function (a, b) { return b.monto - a.monto; })[0];
+        t += '\nPor monto ilustrativo, el primero es ' + pm.id + ': ' + soles(pm.monto) + ' con un ticket mediano histórico de ' + nf(pm.ticket) + '. No es lo que desembolsaría este banco, ni ingreso, captación o presupuesto.';
+      }
+      return t;
+    }
+    if (q === 'porque') {
+      var t2 = r.id + ' tiene una tasa esperada de ' + pct(r.p) + ', con ± ' + nf(Z * Math.sqrt(r.p * (1 - r.p) / r.n) * 100, 1) + ' puntos por azar. Es ' + nf(r.mult, 2) + ' veces el promedio de la base y ocupa el puesto ' + r.rank + ' de 20.';
+      if (!estado.tabla) {
+        var rel = TASAS_MES[r.i].map(function (v, k) { return v / MESES[k].global; });
+        t2 += '\nEntre mayo y agosto estuvo entre ' + nf(Math.min.apply(null, rel), 2) + ' y ' + nf(Math.max.apply(null, rel), 2) + ' veces el promedio, también en julio: su posición es estable.';
+      }
+      t2 += '\nSon ' + nf(r.n) + ' clientes y unos ' + nf(r.cred) + ' con desembolso esperado, en cualquier entidad.' + (r.monto != null ? ' Monto ilustrativo: ' + soles(r.monto) + ' (ticket mediano histórico; no es lo que desembolsaría este banco).' : '');
+      return t2;
+    }
+    if (q === 'llamadas') {
+      var az = MET.azar.meta[50], lg = MET.lgb.meta[50], pf = MET.perfil.meta[50], lo = MET.logit.meta[50], dif = az - lg;
+      return 'En la prueba histórica, para llegar a la mitad de los clientes que tomaron un crédito se habrían seleccionado ' + nf(az) + ' registros al azar (valor esperado), ' + nf(pf) + ' ordenando por perfil, ' + nf(lo) + ' con regresión logística y ' + nf(lg) + ' con el modelo por cliente.' +
+        '\nSon ' + nf(dif) + ' registros menos que al azar (−' + nf(dif / az * 100, 1) + ' %).' +
+        '\nEscenario, con supuestos a la vista: si cada contacto toma ' + nf(estado.minutos, estado.minutos % 1 ? 1 : 0) + (estado.minutos === 1 ? ' minuto' : ' minutos') + ', ' + nf(Math.round(dif * estado.minutos / 60)) + ' horas' + (estado.costo != null ? '; si cada contacto cuesta S/ ' + nf(estado.costo, estado.costo % 1 ? 2 : 0) + ', S/ ' + nf(dif * estado.costo) : '') + '. La duración y el costo los fija el banco: no es un ahorro medido.' +
+        '\nCorte de agosto de 2025, que el modelo no vio. Es una curva retrospectiva, no una garantía.';
+    }
+    if (q === 'cupo') {
+      if (!cupoValido(r)) return 'El cupo para ' + r.id + ' no es válido: debe ser un número entero entre 1 y ' + nf(r.n) + ', los clientes del perfil. Corrígelo en el paso 2, en «Caso del perfil».';
+      return 'Con un cupo de ' + nf(estado.cupo) + ' clientes de ' + r.id + ', elegidos al azar dentro del perfil y con su tasa de ' + pct(r.p, 2) + ', la referencia es ' + nf(estado.cupo * r.p, 2) + ' con desembolso esperado, en cualquier entidad.' +
+        '\nEs una simulación: no cambia el plan. Si se aprueba ' + r.id + ', la aprobación cubre el perfil completo: ' + nf(r.n) + ' registros y unos ' + nf(r.cred, 2) + ' con desembolso esperado.' +
+        '\nNo es el efecto de contactarlos. La cuenta la hace el panel, no el LLM; el cupo se cambia en el paso 2, en «Caso del perfil».';
+    }
+    if (q === 'banco') {
+      return 'Los datos no permiten estimarlo. El modelo dice quién tendrá un desembolso de crédito en cualquier entidad del sistema financiero, no cuántos gana este banco ni cuántos causa un contacto.\nPara medirlo hace falta un piloto: un grupo elegido al azar que se contacta con este orden y otro que sigue la política actual o no se contacta, y contar los desembolsos en el propio banco.\nEste panel no aprueba créditos ni promete resultados de campaña: sirve para priorizar el contacto, y la elegibilidad la evalúa el banco.';
+    }
+    if (q === 'fuente') {
+      if (estado.tabla) return 'La tabla activa es la que se pegó en el paso 1: ' + c.filas.length + ' perfiles y ' + nf(c.total) + ' clientes. Su fuente y su periodo los declara quien la cargó: no están en el panel y no los voy a inventar.\nLa prueba histórica del paso 3 sale de src/valor_negocio.py, con el corte de agosto de 2025.';
+      return 'Corte de clientes: septiembre de 2025, ' + nf(c.total) + ' clientes en 20 perfiles. Desembolso previsto: octubre de 2025.\nTasas: Envio_Reto_2_antiJulio75_nivel_196.csv, el envío final del equipo. Con nivel ' + pct(c.Lefe) + ', el total esperado en cualquier entidad es ' + nf(c.credTotal, 2) + '.\nPrueba histórica del paso 3: src/valor_negocio.py, con el corte de agosto de 2025. Son dos motores y dos resultados distintos. La lista completa de fuentes está en el paso 5.';
+    }
+    if (q === 'raro') {
+      var med = mediana(MESES.map(function (m) { return m.global; }));
+      return 'El corte de julio de 2025 (desembolsos de agosto) tuvo 28,4 % frente a una mediana de ' + nf(med, 1) + ' %: el panel lo marca como atípico.\nUn LightGBM entrenado solo con mayo y junio esperaba 18,0 % para julio: 10,4 puntos de diferencia, más que el umbral propuesto de 3.\nEn un mes así el reparto entre perfiles se mantiene, así que el orden no cambia. Cambia el nivel y, con él, la demanda esperada. En el paso 2, el escenario «Como julio» muestra el plan completo.\nNo sabemos por qué julio subió: es un límite declarado.';
+    }
+    if (q === 'plan') {
+      if (!c.eIds.length) return 'Todavía no hay perfiles elegidos. En la Vista del gerente puedes marcar cuáles priorizar, o usar «Elegir los 5 de mayor tasa».';
+      return 'Plan ' + (estado.aprobado ? 'aprobado (' + estado.constancia.id + ')' : 'en borrador') + ' con nivel ' + pct(c.Lefe) + ': ' + lista(c.eIds) + '.\nPerfiles completos: ' + nf(c.eN) + ' registros (' + nf(c.eN / c.total * 100) + ' % de la base) y unos ' + nf(c.eCred) + ' clientes con desembolso esperado (' + nf(c.eCred / c.credTotal * 100, 1) + ' % de los del mes). Con los mismos registros al azar se esperarían ' + nf(c.eAzar) + '.' + (c.hayMonto ? '\nMonto ilustrativo: ' + soles(c.eMonto) + ' (ticket histórico en la entidad). No es ingreso, captación ni presupuesto.' : '');
+    }
+    return 'Tres límites.\n1. La prueba histórica es de un solo corte, agosto de 2025, y es retrospectiva.\n2. El modelo predice quién tomará un crédito, no si el contacto lo causa. Eso se mide con un piloto con grupo de control.\n3. Mide demanda en cualquier entidad: no dice si el crédito lo gana este banco, si se le aprueba al cliente ni si lo pagará.\nLa decisión final siempre es de una persona.';
+  }
+  var PREG = { primero: '¿A qué perfiles ofrezco primero?', porque: '¿Por qué este perfil?', llamadas: '¿Cuántos registros menos selecciono?', cupo: '¿Y si solo contacto a algunos?', banco: '¿Cuántos créditos le traerá al banco?', fuente: '¿De dónde sale el dato?', raro: '¿Y si el mes viene raro?', plan: 'Resume mi plan', limites: '¿Qué no sabe el modelo?' };
+  function burbuja(clase, texto, fuente) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + clase;
+    var cuerpo = document.createElement('span');
+    cuerpo.textContent = texto;
+    d.appendChild(cuerpo);
+    if (fuente) { var f = document.createElement('span'); f.className = 'src'; f.textContent = fuente; d.appendChild(f); }
+    $('chat').appendChild(d);
+    $('chat').scrollTop = $('chat').scrollHeight;
+    return cuerpo;
+  }
+
+  /* La conversación vale para una sola base. Al cargar otra tabla o volver al corte inicial se empieza de nuevo. */
+  function baseActiva() {
+    var c = plan();
+    return estado.tabla ? 'tabla cargada por el usuario, ' + nf(c.total) + ' clientes' : 'septiembre de 2025, ' + nf(c.total) + ' clientes';
+  }
+  function nuevaConversacion(motivo) {
+    $('chat').textContent = '';
+    burbuja('s', (motivo ? motivo + ' ' : '') + 'Base activa: ' + baseActiva() + '.');
+    burbuja('b', 'Hola. Soy el asistente del plan. Elige una pregunta rápida o escribe la tuya.');
+  }
+
+  function clasificar(t) {
+    t = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var reglas = [
+      ['raro', /raro|atipic|julio|alerta|anormal/],
+      ['limites', /no sabe|limite|riesgo|falla|confiable|garantia/],
+      ['fuente', /fuente|de donde|origen|como se calcul|dato/],
+      ['cupo', /cupo|solo contact|algunos|parte del perfil/],
+      ['porque', /por que|porque|razon|explica/],
+      ['llamadas', /registro|llamad|contact|ahorr|tiempo|horas/],
+      ['banco', /banco|credito|monto|soles|dinero|desembols|cuanto/],
+      ['primero', /primero|empiez|priori|ofrezc|ofrec|perfil|mejor|top/],
+      ['plan', /resum|plan|campana/]
+    ];
+    for (var k = 0; k < reglas.length; k++) if (reglas[k][1].test(t)) return reglas[k][0];
+    return null;
+  }
+  /* v0.5: todo número negativo se pinta en rojo (pedido del equipo) */
+  var RE_NEG = /(^|[\s(«:])([−–-]\s?\d[\d.,]*(?:[   ]\d{3})*(?:[.,]\d+)?(?:[   ]?%)?)/g;
+  function pintarNegativos(raiz) {
+    var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode;
+        if (!p || p.closest('svg, script, style, textarea, .neg')) return NodeFilter.FILTER_REJECT;
+        RE_NEG.lastIndex = 0;
+        return RE_NEG.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodos = []; while (w.nextNode()) nodos.push(w.currentNode);
+    nodos.forEach(function (n) {
+      var t = n.nodeValue, frag = document.createDocumentFragment(), ult = 0, m;
+      RE_NEG.lastIndex = 0;
+      while ((m = RE_NEG.exec(t))) {
+        var ini = m.index + m[1].length;
+        frag.appendChild(document.createTextNode(t.slice(ult, ini)));
+        var sp = document.createElement('span'); sp.className = 'neg'; sp.textContent = m[2];
+        frag.appendChild(sp); ult = ini + m[2].length;
+      }
+      frag.appendChild(document.createTextNode(t.slice(ult)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  var negPend = false, negObs = new MutationObserver(function () {
+    if (negPend) return; negPend = true;
+    requestAnimationFrame(function () { negPend = false; negObs.disconnect(); pintarNegativos(document.body); negObs.observe(document.body, { childList: true, subtree: true, characterData: true }); });
+  });
+  setTimeout(function () { pintarNegativos(document.body); negObs.observe(document.body, { childList: true, subtree: true, characterData: true }); }, 0);
+
+  var sampler = null, iaLista = false;
+  function estadoIA() {
+    var p = $('ia-estado');
+    p.textContent = sampler ? 'LLM conectado' : (iaLista ? 'Sin LLM: responde por reglas' : 'Comprobando conexión con el LLM…');
+    p.className = 'pill' + (sampler ? ' ok' : '');
+    $('guion-ia').disabled = !sampler;
+    $('ask-btn').disabled = false;
+    $('ask-txt').disabled = false;
+    $('ask-txt').placeholder = 'Escribe tu pregunta sobre el plan del mes';
+  }
+  function datosParaIA() {
+    var c = plan(), sel = c.filas[IDS.indexOf(estado.sel)], dif = MET.azar.meta[50] - MET.lgb.meta[50];
+    return {
+      sistema: 'Primera Llamada ' + VERSION,
+      aviso: 'El modelo mide demanda (quién tendrá un desembolso de crédito el mes siguiente, en cualquier entidad del sistema financiero). Sirve para priorizar el contacto: no decide aprobaciones ni mide riesgo de pago; la elegibilidad la evalúa el banco. La decisión final es humana.',
+      plan: { nivel_pedido_pct: Number((c.L * 100).toFixed(2)), nivel_efectivo_pct: Number((c.Lefe * 100).toFixed(2)), clientes: c.total, clientes_con_desembolso_esperado: Math.round(c.credTotal), monto_ilustrativo_soles: c.hayMonto ? Math.round(c.montoTotal) : null, nota_del_monto: 'Desembolsos esperados en cualquier entidad × ticket mediano histórico. No es lo que desembolsaría este banco, ni ingreso, captación o presupuesto.', estado: estado.aprobado ? 'aprobado' : 'borrador', perfiles_elegidos: c.eIds, alcance_de_la_aprobacion: 'perfiles completos' },
+      perfil_seleccionado: estado.sel,
+      perfiles: c.filas.map(function (r) {
+        return { id: r.id, avance_cuotas: AV[Math.floor(r.i / 5)], deuda_en_el_banco: SW[r.i % 5], clientes: r.n, tasa_pct: Number((r.p * 100).toFixed(2)), con_desembolso_esperado: Math.round(r.cred), ticket_mediano: r.ticket ? Math.round(r.ticket) : null, monto_ilustrativo: r.monto != null ? Math.round(r.monto) : null, puesto_por_tasa: r.rank };
+      }),
+      fuente_del_plan: estado.tabla ? 'Tabla pegada por el usuario; fuente y periodo no declarados' : { corte_de_clientes: 'septiembre de 2025', desembolso_previsto: 'octubre de 2025', tasas: 'Envio_Reto_2_antiJulio75_nivel_196.csv (envío final)' },
+      simulacion_de_cupo_en_el_perfil_seleccionado: cupoValido(sel) ? { clientes_elegidos_al_azar_dentro_del_perfil: estado.cupo, con_desembolso_esperado_en_cualquier_entidad: Number((estado.cupo * sel.p).toFixed(2)), nota: 'Simulación: no cambia el plan ni la aprobación' } : 'cupo no válido',
+      prueba_historica_corte_agosto_2025: {
+        nota: 'Otro motor y otro resultado, distinto del plan: orden cliente por cliente con LightGBM entrenado con mayo a julio. Curva retrospectiva: mide concentración histórica, no desembolsos causados por contactar.',
+        clientes: BT.clientes, clientes_que_tomaron_credito_al_mes_siguiente_en_cualquier_entidad: BT.creditos,
+        registros_seleccionados_para_llegar_a_la_mitad: { al_azar_valor_esperado: MET.azar.meta[50], por_perfil: MET.perfil.meta[50], regresion_logistica: MET.logit.meta[50], lightgbm: MET.lgb.meta[50] },
+        con_20554_registros_seleccionados_el_30_pct_de_la_base: { al_azar_valor_esperado: 3980, por_perfil: 5387, regresion_logistica: 7078, lightgbm: 7554 },
+        en_el_10_pct_mejor_puntuado: { registros: 6851, tomaron_credito: 3417 },
+        escenario_con_supuestos_del_banco: { registros_menos_que_al_azar: dif, minutos_por_contacto_supuesto: estado.minutos, horas: Math.round(dif * estado.minutos / 60), costo_por_contacto_en_soles_supuesto: estado.costo, soles: estado.costo != null ? Math.round(dif * estado.costo) : null, nota: 'No es un ahorro medido' }
+      },
+      niveles_por_mes_pct: { mayo: 18.16, junio: 18.21, julio: 28.40, agosto: 19.36 },
+      limites: ['La prueba histórica es de un solo corte y es retrospectiva', 'Predice quién tomará crédito en cualquier entidad, no si el contacto lo causa ni cuántos gana este banco', 'No se sabe por qué julio fue atípico', 'El monto es ilustrativo, con el ticket mediano histórico: no es ingreso, captación ni presupuesto', 'Minutos y costo por contacto son supuestos que fija el banco']
+    };
+  }
+  function pedirIA(instruccion, destino, alTerminar) {
+    if (!sampler) { destino.textContent = 'El LLM no está disponible en esta copia.'; return; }
+    destino.textContent = 'Pensando…';
+    var prompt = 'Eres el asistente de «Primera Llamada», un panel mensual para el gerente de un banco que decide qué perfiles de clientes priorizar según la probabilidad de que tengan un desembolso de crédito el mes siguiente, en cualquier entidad del sistema financiero. No se ofrece un producto concreto.\n' +
+      'Reglas: responde en español, en texto plano sin markdown, en menos de 120 palabras. Usa SOLO las cifras de DATOS; si algo no está, di que no está en los datos. No inventes números ni hagas cuentas nuevas: usa las cifras ya calculadas en DATOS. Si preguntan cuántos créditos traerá al banco o cuánto vende un contacto, responde que los datos no permiten estimarlo y que se mide con un piloto con grupo de control. El modelo mide demanda en cualquier entidad y sirve para priorizar el contacto: no aprueba créditos, la elegibilidad la evalúa el banco y la decisión final es de una persona. Di «clientes con desembolso esperado» y «registros seleccionados». Las llamadas y los costos son un escenario con supuestos, nunca un dato ni un ahorro medido. El monto es ilustrativo: no es ingreso, captación ni presupuesto. No uses las palabras «preaprobado» ni «ahorro», y no prometas aprobación. Escribe los números con coma decimal.\n\n' +
+      'DATOS (JSON):\n' + JSON.stringify(datosParaIA()) + '\n\n' + instruccion;
+    sampler(prompt, { modelTier: 'quick', cache: false, onText: function (e) { if (e && e.text) destino.textContent = e.text; } })
+      .then(function (r) { destino.textContent = (r && r.text) || 'Sin respuesta.'; if (alTerminar) alTerminar(true); },
+        function (err) {
+          destino.textContent = 'No se pudo consultar al LLM (' + ((err && err.code) || 'error') + '). Las preguntas rápidas siguen funcionando.';
+          if (alTerminar) alTerminar(false);
+        });
+  }
+
+  function guionBase() {
+    var c = plan(), r = c.filas[IDS.indexOf(estado.sel)], fi = Math.floor(r.i / 5), ci = r.i % 5;
+    return 'Saludo\n«Hola, [nombre]. Le habla [asesor], de [banco].»\n\n' +
+      'Motivo\n«Lo llamo para conversar sobre sus planes de financiamiento. ¿Tiene un minuto?»\n\n' +
+      'Pregunta\n«¿Tiene algún plan para los próximos meses en el que un crédito le ayude?»\n\n' +
+      'Cierre\n«Si le interesa, le envío la información por WhatsApp y la revisa sin compromiso.»\n\n' +
+      'Para el asesor, no para el cliente\n' +
+      '· Perfil ' + r.id + ': avance de cuotas ' + AV[fi].toLowerCase() + '; ' + SW[ci].toLowerCase() + ' de su deuda en este banco.\n' +
+      '· ' + deCada(r.p) + ' clientes de este perfil toman un crédito el mes siguiente, en alguna entidad. En toda la base, ' + deCada(c.Lefe) + '.\n' +
+      '· No prometer aprobación: el orden sirve para priorizar el contacto; la elegibilidad la evalúa el banco.';
+  }
+  function pintarAsistente() {
+    $('guion-sub').textContent = 'Perfil seleccionado: ' + estado.sel + '. Cámbialo en el paso 2.';
+    $('guion').textContent = guionBase();
+    $('guion-estado').textContent = '';
+  }
+
+  /* ---------- Paso 5 ---------- */
+  function pintarVigilancia() {
+    var t0 = performance.now(), veces = 200;
+    for (var i = 0; i < veces; i++) plan();
+    var ms = (performance.now() - t0) / veces;
+    $('vig-ms').textContent = 'El plan de los 20 perfiles se recalcula en el navegador en ' + (ms < 0.01 ? 'menos de 0,01' : nf(ms, ms < 1 ? 2 : 1)) + ' milisegundos, medido ahora en este equipo. El trabajo pesado es el entrenamiento.';
+  }
+
+  /* ---------- Pintado general ---------- */
+  function marcar(grupo, attr, fn) {
+    var b = $(grupo).querySelectorAll('[' + attr + ']');
+    for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', fn(b[i].getAttribute(attr)) ? 'true' : 'false');
+  }
+  function pintar() {
+    var c = plan();
+    pintarMes(c); pintarPlan(c); pintarLlamadas(); pintarAsistente();
+  }
+  var TABS = ['mes', 'plan', 'llamadas', 'asistente', 'vigilancia', 'gerente'];
+  function irA(tab, sinScroll) {
+    estado.tab = tab;
+    TABS.forEach(function (t) {
+      $('p-' + t).hidden = t !== tab;
+      $('tab-' + t).setAttribute('aria-selected', t === tab ? 'true' : 'false');
+    });
+    if (tab === 'vigilancia') pintarVigilancia();
+    if (!sinScroll) window.scrollTo(0, 0);
+  }
+  function elegir(id, valor) {
+    if (valor) estado.elegidos[id] = true; else delete estado.elegidos[id];
+    estado.aprobado = false;
+    anotar((valor ? 'Se agregó ' : 'Se quitó ') + id + (valor ? ' a' : ' de') + ' la campaña.');
+  }
+
+  /* ---------- Tabla para copiar y para cargar ---------- */
+  function tablaPlan(c) {
+    var out = [['ID_PERFIL', 'AVANCE_CUOTAS', 'DEUDA_EN_EL_BANCO', 'CLIENTES', 'TASA_ESTIMADA', 'CON_DESEMBOLSO_ESPERADO', 'TICKET_MEDIANO', 'MONTO_ILUSTRATIVO', 'PRIORIZAR'].join('\t')];
+    c.filas.forEach(function (r) {
+      out.push([r.id, AV[Math.floor(r.i / 5)], SW[r.i % 5], r.n, r.p.toFixed(6), r.cred.toFixed(1), r.ticket ? r.ticket : '', r.monto != null ? r.monto.toFixed(0) : '', r.eleg ? 'SI' : 'NO'].join('\t'));
+    });
+    return out.join('\n');
+  }
+  function copiar(texto, est, respaldo) {
+    function ok() { est.textContent = 'Copiado.'; }
+    function manual() {
+      if (!respaldo) { est.textContent = 'No se pudo copiar. Selecciona el texto y usa Ctrl + C.'; return; }
+      respaldo.hidden = false; respaldo.value = texto; respaldo.focus(); respaldo.select();
+      var hecho = false;
+      try { hecho = document.execCommand('copy'); } catch (e) { hecho = false; }
+      if (hecho) ok(); else est.textContent = 'El texto quedó seleccionado abajo. Presiona Ctrl + C.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, manual); else manual();
+  }
+  function leerTabla(txt) {
+    var lineas = txt.replace(/\r/g, '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (lineas.length < 2) throw new Error('Pega la tabla con su fila de encabezados y las 20 filas de perfiles.');
+    var sep = lineas[0].indexOf('\t') >= 0 ? '\t' : lineas[0].indexOf(';') >= 0 ? ';' : ',';
+    function limpio(s) { return String(s == null ? '' : s).trim().replace(/^"|"$/g, ''); }
+    var cab = lineas[0].split(sep).map(function (s) { return limpio(s).toUpperCase(); });
+    var iId = cab.indexOf('ID_PERFIL'), iN = cab.indexOf('CLIENTES'), iT = cab.indexOf('TASA_ESTIMADA'), iK = cab.indexOf('TICKET_MEDIANO');
+    if (iId < 0 || iN < 0 || iT < 0) throw new Error('Faltan columnas. La primera fila debe tener ID_PERFIL, CLIENTES y TASA_ESTIMADA.');
+    function num(s) { s = limpio(s); if (sep !== ',') s = s.replace(',', '.'); return s === '' ? NaN : Number(s); }
+    var n = [], t = [], tk = [], vistos = {}, hayTk = iK >= 0;
+    for (var k = 1; k < lineas.length; k++) {
+      var c = lineas[k].split(sep), id = limpio(c[iId]).toUpperCase(), pos = IDS.indexOf(id);
+      if (pos < 0) throw new Error('Fila ' + (k + 1) + ': «' + id + '» no es un perfil válido. Se esperan P01 a P20.');
+      if (vistos[id]) throw new Error('El perfil ' + id + ' está repetido.');
+      var nn = num(c[iN]), tt = num(c[iT]);
+      if (!(nn > 0) || Math.round(nn) !== nn) throw new Error('Fila ' + (k + 1) + ' (' + id + '): CLIENTES debe ser un entero mayor que cero.');
+      if (!(tt > 0) || !(tt < 1)) throw new Error('Fila ' + (k + 1) + ' (' + id + '): TASA_ESTIMADA debe estar entre 0 y 1, con punto decimal.');
+      vistos[id] = true; n[pos] = nn; t[pos] = tt;
+      if (hayTk) { var kk = num(c[iK]); tk[pos] = kk > 0 ? kk : 0; }
+    }
+    var faltan = IDS.filter(function (id2) { return !vistos[id2]; });
+    if (faltan.length) throw new Error('Faltan ' + faltan.length + ' perfiles: ' + faltan.join(', ') + '.');
+    return { clientes: n, tasa: t, ticket: hayTk ? tk : null };
+  }
+  function avisoTabla(txt, clase) { var el = $('tabla-estado'); el.textContent = txt; el.className = 'status' + (clase ? ' ' + clase : ''); }
+
+  /* ---------- Constancia de aprobación ----------
+     Texto fijo que se arma al aprobar y se puede copiar. El registro es temporal: vive en esta página. */
+  function constancia(c, firma) {
+    var d = new Date(), z = function (v) { return (v < 10 ? '0' : '') + v; };
+    var id = 'A-' + z(estado.aprobaciones), fecha = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()), h = hora();
+    var lineas = [
+      'PRIMERA LLAMADA · CONSTANCIA DE APROBACIÓN',
+      'Versión del panel: ' + VERSION + ' (' + FECHA + ')',
+      'Aprobación: ' + id + ' · ' + fecha + ' ' + h + ', hora de este equipo',
+      'Base: ' + (estado.tabla ? 'tabla cargada por el usuario; fuente y periodo no declarados' : 'corte de septiembre de 2025, plan de octubre de 2025; tasas de Envio_Reto_2_antiJulio75_nivel_196.csv'),
+      'Nivel pedido: ' + pct(c.L, 2) + ' · nivel efectivo: ' + pct(c.Lefe, 2) + (c.propio ? ' · tasas sin reescalar' : ' · tasas multiplicadas por ' + nf(c.k, 3)),
+      'Alcance: perfiles completos. El cupo de «Caso del perfil» es una simulación y no entra en la aprobación.',
+      '',
+      'PERFIL\tREGISTROS\tTASA\tCON DESEMBOLSO ESPERADO'
+    ];
+    c.porTasa.forEach(function (r) { if (r.eleg) lineas.push(r.id + '\t' + nf(r.n) + '\t' + pct(r.p, 2) + '\t' + nf(r.cred, 2)); });
+    lineas.push('TOTAL\t' + nf(c.eN) + '\t\t' + nf(c.eCred, 2));
+    lineas.push('');
+    if (c.hayMonto) lineas.push('Monto ilustrativo: ' + soles(c.eMonto) + ' (desembolsos esperados en cualquier entidad × ticket mediano histórico). No es lo que desembolsaría este banco.');
+    lineas.push('Desembolso esperado en cualquier entidad del sistema. No mide el efecto de contactar ni cuánto gana este banco.');
+    lineas.push('Aprobó: una persona. Esta demo no identifica usuarios.');
+    lineas.push('Registro temporal: vive solo mientras la página esté abierta. No es una auditoría persistente ni un registro de CRM.');
+    return { id: id, hora: h, fecha: fecha, firma: firma, texto: lineas.join('\n') };
+  }
+
+  /* ---------- Eventos ---------- */
+  document.addEventListener('click', function (e) {
+    var ir = e.target.closest('[data-ir]');
+    if (ir) irA(ir.getAttribute('data-ir'));
+  });
+  $('abrir-carga').addEventListener('click', function () {
+    var abierto = $('carga').hidden;
+    $('carga').hidden = !abierto;
+    this.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+  });
+  $('usar-tabla').addEventListener('click', function () {
+    try {
+      var t = leerTabla($('tabla-txt').value), tot = 0, cr = 0;
+      for (var i = 0; i < 20; i++) { tot += t.clientes[i]; cr += t.clientes[i] * t.tasa[i]; }
+      // Las tasas importadas se conservan: el nivel queda en el propio de la tabla, sin límites ni redondeo,
+      // hasta que una persona elija un escenario.
+      estado.tabla = t; estado.nTabla++; estado.elegidos = {}; estado.aprobado = false; estado.nivel = null;
+      anotar('Se cargó una tabla nueva: ' + nf(tot) + ' clientes, nivel propio ' + pct(cr / tot, 2) + '. Tasas sin reescalar.');
+      pintar();
+      nuevaConversacion('Conversación nueva: se cargó otra tabla y las respuestas anteriores usaban otra base.');
+      avisoTabla('Tabla válida: 20 perfiles y ' + nf(tot) + ' clientes. Las tasas se usan tal como llegaron: ' + nf(cr, 2) + ' con desembolso esperado, nivel ' + pct(cr / tot, 2) + '.', 'ok');
+    } catch (err) { avisoTabla(err.message, 'err'); }
+  });
+  $('ejemplo-tabla').addEventListener('click', function () {
+    var c = plan(), out = ['ID_PERFIL,CLIENTES,TASA_ESTIMADA' + (c.hayMonto ? ',TICKET_MEDIANO' : '')];
+    c.filas.forEach(function (r) { out.push(r.id + ',' + r.n + ',' + r.p.toFixed(6) + (c.hayMonto ? ',' + r.ticket : '')); });
+    $('tabla-txt').value = out.join('\n');
+    avisoTabla('Se pegó el corte actual. Puedes editarlo y validarlo.', '');
+  });
+  $('volver-base').addEventListener('click', function () {
+    estado.tabla = null; estado.elegidos = {}; estado.aprobado = false; estado.nivel = null;
+    anotar('Se volvió al corte de septiembre de 2025.');
+    pintar();
+    nuevaConversacion('Conversación nueva: se volvió al corte de septiembre de 2025 y las respuestas anteriores usaban otra base.');
+    avisoTabla('Se volvió al corte de septiembre de 2025.', '');
+  });
+  $('obs').addEventListener('input', function () {
+    var v = this.value === '' ? null : Number(this.value);
+    estado.obs = v != null && isFinite(v) && v >= 0 && v <= 100 ? v : null;
+    pintarMes(plan());
+  });
+  document.querySelectorAll('[data-obs]').forEach(function (b) {
+    b.addEventListener('click', function () { estado.obs = Number(b.getAttribute('data-obs')); $('obs').value = estado.obs; pintarMes(plan()); });
+  });
+
+  // El nivel solo cambia por una acción explícita de una persona: el deslizador o un botón de escenario. Queda anotado.
+  $('nivel').addEventListener('input', function () { estado.nivel = Number(this.value); estado.aprobado = false; pintar(); });
+  $('nivel').addEventListener('change', function () { anotar('Escenario de nivel elegido con el deslizador: ' + nf(Number(this.value), 1) + ' %. Las tasas se reescalan.'); pintar(); });
+  $('chips-nivel').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    var v = b.getAttribute('data-nivel');
+    estado.nivel = v === 'propio' ? null : Number(v);
+    estado.aprobado = false;
+    anotar(v === 'propio' ? 'Nivel propio de la tabla: tasas sin reescalar.' : 'Escenario de nivel: ' + nf(estado.nivel, 1) + ' %. Las tasas se reescalan.');
+    pintar();
+  });
+  $('chips-orden2').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (b) { estado.orden = b.getAttribute('data-orden'); pintar(); }
+  });
+  $('chips-orden').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (b) { estado.orden = b.getAttribute('data-orden'); pintar(); }
+  });
+  $('heat').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id]');
+    if (b) { estado.sel = b.getAttribute('data-id'); pintar(); var again = $('heat').querySelector('[data-id="' + estado.sel + '"]'); if (again) again.focus(); }
+  });
+  $('detalle').addEventListener('click', function (e) {
+    if (e.target.closest('#det-eleg')) { elegir(estado.sel, !estado.elegidos[estado.sel]); pintar(); }
+  });
+  $('detalle').addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'cupo') return;
+    estado.cupo = e.target.value === '' ? null : Number(e.target.value);
+    $('cupo-out').textContent = textoCupo(plan().filas[IDS.indexOf(estado.sel)]);
+  });
+  $('rank-body').addEventListener('click', function (e) {
+    var chk = e.target.closest('[data-eleg]');
+    if (chk) { elegir(chk.getAttribute('data-eleg'), chk.checked); pintar(); return; }
+    var tr = e.target.closest('tr[data-id]');
+    if (tr) { estado.sel = tr.getAttribute('data-id'); pintar(); }
+  });
+  function elegirTop(clave, nombre) {
+    var c = plan();
+    if (clave === 'monto' && !c.hayMonto) { $('dec-estado').textContent = 'La tabla no trae ticket mediano.'; return; }
+    var top = c.filas.slice().sort(function (a, b) { return b[clave] - a[clave] || a.i - b.i; }).slice(0, 5);
+    estado.elegidos = {}; top.forEach(function (r) { estado.elegidos[r.id] = true; });
+    estado.aprobado = false;
+    anotar('Se eligieron los 5 perfiles de mayor ' + nombre + ': ' + top.map(function (r) { return r.id; }).join(', ') + '.');
+    pintar();
+  }
+  $('top-tasa').addEventListener('click', function () { elegirTop('p', 'tasa'); });
+  $('top-monto').addEventListener('click', function () { elegirTop('monto', 'monto'); });
+  $('limpiar').addEventListener('click', function () { estado.elegidos = {}; estado.aprobado = false; anotar('Se limpió la campaña.'); pintar(); });
+  $('aprobar').addEventListener('click', function () {
+    var c = plan();
+    if (!c.eIds.length) return;
+    // Firma del plan: base, perfiles y nivel. Si el mismo plan ya está aprobado (doble clic), no se anota otra vez.
+    var firma = (estado.tabla ? 'tabla-' + estado.nTabla : 'base') + '|' + c.eIds.join('+') + '|' + c.L.toFixed(6);
+    if (estado.aprobado && estado.constancia && estado.constancia.firma === firma) {
+      $('dec-estado').textContent = 'Este plan ya está aprobado: ' + estado.constancia.id + ', ' + estado.constancia.hora + '. No se anotó de nuevo.';
+      return;
+    }
+    estado.aprobaciones++;
+    estado.aprobado = true;
+    estado.constancia = constancia(c, firma);
+    anotar('PLAN APROBADO ' + estado.constancia.id + ' por una persona · ' + VERSION + ' · ' + c.eIds.join(', ') + ' · perfiles completos: ' + nf(c.eN) + ' registros · unos ' + nf(c.eCred) + ' con desembolso esperado · nivel ' + pct(c.Lefe) + '.');
+    pintar();
+  });
+  $('copiar').addEventListener('click', function () { copiar(tablaPlan(plan()), $('dec-estado'), $('csv-out')); });
+  $('constancia').addEventListener('click', function () { if (estado.constancia) copiar(estado.constancia.texto, $('dec-estado'), $('csv-out')); });
+
+  $('chips-meta').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (b) { estado.meta = Number(b.getAttribute('data-meta')); pintarLlamadas(); }
+  });
+  $('llam').addEventListener('input', function () { estado.llamadas = Number(this.value); pintarLlamadas(); });
+  $('chips-llam').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (b) { estado.llamadas = Number(b.getAttribute('data-llam')); pintarLlamadas(); }
+  });
+  $('minutos').addEventListener('input', function () { var v = Number(this.value); estado.minutos = isFinite(v) && v >= 0 ? v : 0; pintarLlamadas(); });
+  $('costo').addEventListener('input', function () { var v = Number(this.value); estado.costo = this.value !== '' && isFinite(v) && v >= 0 ? v : null; pintarLlamadas(); });
+
+
+  $('rapidas').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-q]');
+    if (!b) return;
+    var q = b.getAttribute('data-q');
+    burbuja('u', PREG[q] + (q === 'porque' ? ' (' + estado.sel + ')' : ''));
+    burbuja('b', responder(q), 'Respuesta por reglas · base: ' + baseActiva());
+  });
+  $('ask').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var txt = $('ask-txt').value.trim();
+    if (!txt) return;
+    $('ask-txt').value = '';
+    burbuja('u', txt);
+    if (!sampler) {
+      var q = clasificar(txt);
+      burbuja('b', q ? responder(q) : 'Esa pregunta no la tengo. Puedo responder: a qué perfiles ofrecer primero, por qué un perfil, cuántos registros menos, qué pasa si solo contacto a algunos, cuántos créditos, de dónde sale el dato, si el mes viene raro, el resumen del plan y qué no sabe el modelo.', 'Respuesta por reglas · base: ' + baseActiva());
+      $('chat').scrollTop = $('chat').scrollHeight;
+      return;
+    }
+    var destino = burbuja('b', '', 'Respuesta del LLM, solo con la tabla agregada · base: ' + baseActiva());
+    $('ask-btn').disabled = true;
+    pedirIA('PREGUNTA DEL GERENTE:\n' + txt, destino, function () { $('ask-btn').disabled = !sampler; $('chat').scrollTop = $('chat').scrollHeight; });
+  });
+  $('guion-copiar').addEventListener('click', function () { copiar($('guion').textContent, $('guion-estado'), null); });
+  $('guion-ia').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    $('guion-estado').textContent = 'Redactando con el LLM…';
+    pedirIA('TAREA: redacta un mensaje de WhatsApp de máximo 60 palabras para un cliente del perfil seleccionado, que lo invite a conversar con su asesor sobre sus planes de financiamiento, sin ofrecer un producto concreto. Tono cercano y respetuoso. No prometas aprobación, no menciones probabilidades ni datos del cliente, y deja [nombre], [asesor] y [banco] como campos por completar. Después, en una línea aparte que empiece con «Para el asesor:», resume en una frase por qué se prioriza este perfil, con cifras de DATOS.', $('guion'), function (ok) {
+      btn.disabled = !sampler;
+      $('guion-estado').textContent = ok ? 'Borrador del LLM. Revísalo antes de usarlo.' : '';
+    });
+  });
+
+  /* ---------- Tooltip ---------- */
+  var tip = $('tip');
+  function mostrarTip(el) {
+    var partes = el.getAttribute('data-tip').split('|');
+    tip.textContent = '';
+    partes.forEach(function (t, k) { var n = document.createElement(k === 0 ? 'b' : 'div'); n.textContent = t; tip.appendChild(n); });
+    tip.hidden = false;
+    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2));
+    var y = r.top - h - 8;
+    if (y < 6) y = r.bottom + 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function ocultarTip() { tip.hidden = true; }
+  document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('[data-tip]'); if (t) mostrarTip(t); else ocultarTip(); });
+  document.addEventListener('focusin', function (e) { var t = e.target.closest && e.target.closest('[data-tip]'); if (t) mostrarTip(t); else ocultarTip(); });
+  document.addEventListener('focusout', ocultarTip);
+  window.addEventListener('scroll', ocultarTip, true);
+
+  /* ---------- Tema ---------- */
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', pintar); else if (mq.addListener) mq.addListener(pintar);
+  }
+  if (window.MutationObserver) new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  /* ---------- Arranque ---------- */
+  // v0.5: el paso 1 del flujo lleva al «Corte cargado» (antes no hacía nada estando ya en el paso 1)
+  document.querySelector('.fbox[data-ir="mes"]').addEventListener('click', function () {
+    setTimeout(function () { var c = $('mes-base').closest('.card'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.style.outline = '2px solid var(--accent)'; setTimeout(function () { c.style.outline = ''; }, 1400); }, 0);
+  });
+  $('ver-top').textContent = VERSION;
+  $('aviso-txt').textContent = 'Primera Llamada ' + VERSION + ' · ' + FECHA + ' · Límites conocidos en el paso 5 · La decisión final es humana · Datos agregados por perfil, sin personas identificables.';
+  pintar();
+  irA('mes', true);
+  estadoIA();
+  nuevaConversacion('');
+  try {
+    if (window.claude && typeof window.claude.use === 'function') {
+      window.claude.use('sample').then(function (s) { sampler = s || null; iaLista = true; estadoIA(); }, function () { iaLista = true; estadoIA(); });
+    } else { iaLista = true; estadoIA(); }
+  } catch (err) { iaLista = true; estadoIA(); }
+  setTimeout(function () { if (!iaLista) { iaLista = true; estadoIA(); } }, 11000);
+})();
+</script>
+</body>
+</html>

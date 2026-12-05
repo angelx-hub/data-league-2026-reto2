@@ -1,0 +1,416 @@
+{
+  "mes_evaluado": "2025-08-31",
+  "meses_entreno": [
+    "2025-05-31",
+    "2025-06-30",
+    "2025-07-31"
+  ],
+  "clientes_agosto": 68514,
+  "creditos_agosto": 13267,
+  "tasa_base": 0.19363925621040956,
+  "metodos": {
+    "Sin modelo (al azar)": {
+      "auc": 0.5,
+      "cortes": [
+        {
+          "pct_llamado": 0.1,
+          "llamadas": 6851,
+          "creditos": 1301,
+          "captura": 0.09806286274214215,
+          "conversion": 0.18989928477594512,
+          "lift": 0.9806858820486246
+        },
+        {
+          "pct_llamado": 0.2,
+          "llamadas": 13703,
+          "creditos": 2611,
+          "captura": 0.19680410039948745,
+          "conversion": 0.19054221703276655,
+          "lift": 0.9840061398796236
+        },
+        {
+          "pct_llamado": 0.3,
+          "llamadas": 20554,
+          "creditos": 3945,
+          "captura": 0.29735433783070775,
+          "conversion": 0.191933443611949,
+          "lift": 0.991190770756695
+        },
+        {
+          "pct_llamado": 0.4,
+          "llamadas": 27406,
+          "creditos": 5305,
+          "captura": 0.3998643250169594,
+          "conversion": 0.19357075093045317,
+          "lift": 0.9996462221488708
+        },
+        {
+          "pct_llamado": 0.5,
+          "llamadas": 34257,
+          "creditos": 6628,
+          "captura": 0.49958543755182033,
+          "conversion": 0.193478705082173,
+          "lift": 0.9991708751036406
+        }
+      ],
+      "llamadas_para_capturar": {
+        "30%": {
+          "llamadas": 20721,
+          "pct_base": 0.3024345389263508
+        },
+        "50%": {
+          "llamadas": 34288,
+          "pct_base": 0.5004524622704849
+        },
+        "70%": {
+          "llamadas": 48295,
+          "pct_base": 0.7048924307440815
+        }
+      }
+    },
+    "Por perfil (forma)": {
+      "auc": 0.6192523808626796,
+      "cortes": [
+        {
+          "pct_llamado": 0.1,
+          "llamadas": 6851,
+          "creditos": 1921,
+          "captura": 0.14479535690058037,
+          "conversion": 0.2803970223325062,
+          "lift": 1.4480381086974694
+        },
+        {
+          "pct_llamado": 0.2,
+          "llamadas": 13703,
+          "creditos": 3674,
+          "captura": 0.2769277153840356,
+          "conversion": 0.2681164708458002,
+          "lift": 1.384618367643714
+        },
+        {
+          "pct_llamado": 0.3,
+          "llamadas": 20554,
+          "creditos": 5387,
+          "captura": 0.4060450742443657,
+          "conversion": 0.26209010411598715,
+          "lift": 1.353496750840638
+        },
+        {
+          "pct_llamado": 0.4,
+          "llamadas": 27406,
+          "creditos": 6959,
+          "captura": 0.5245345594331801,
+          "conversion": 0.2539224987229074,
+          "lift": 1.3113172591770013
+        },
+        {
+          "pct_llamado": 0.5,
+          "llamadas": 34257,
+          "creditos": 8451,
+          "captura": 0.6369940453757443,
+          "conversion": 0.24669410631403801,
+          "lift": 1.2739880907514887
+        }
+      ],
+      "llamadas_para_capturar": {
+        "30%": {
+          "llamadas": 14936,
+          "pct_base": 0.21799924103103016
+        },
+        "50%": {
+          "llamadas": 25849,
+          "pct_base": 0.37728055579881487
+        },
+        "70%": {
+          "llamadas": 37938,
+          "pct_base": 0.5537262457307995
+        }
+      }
+    },
+    "Regresión logística": {
+      "auc": 0.7093433359116981,
+      "cortes": [
+        {
+          "pct_llamado": 0.1,
+          "llamadas": 6851,
+          "creditos": 3026,
+          "captura": 0.2280847214894098,
+          "conversion": 0.44168734491315137,
+          "lift": 2.280980383611943
+        },
+        {
+          "pct_llamado": 0.2,
+          "llamadas": 13703,
+          "creditos": 5219,
+          "captura": 0.3933820758272405,
+          "conversion": 0.38086550390425455,
+          "lift": 1.9668816714024342
+        },
+        {
+          "pct_llamado": 0.3,
+          "llamadas": 20554,
+          "creditos": 7078,
+          "captura": 0.5335041833119771,
+          "conversion": 0.3443611949012358,
+          "lift": 1.778364581854471
+        },
+        {
+          "pct_llamado": 0.4,
+          "llamadas": 27406,
+          "creditos": 8568,
+          "captura": 0.6458129192733851,
+          "conversion": 0.31263227030577245,
+          "lift": 1.614508733529034
+        },
+        {
+          "pct_llamado": 0.5,
+          "llamadas": 34257,
+          "creditos": 9854,
+          "captura": 0.7427451571568554,
+          "conversion": 0.2876492395714744,
+          "lift": 1.4854903143137106
+        }
+      ],
+      "llamadas_para_capturar": {
+        "30%": {
+          "llamadas": 9629,
+          "pct_base": 0.14054061943544385
+        },
+        "50%": {
+          "llamadas": 18780,
+          "pct_base": 0.27410456257115334
+        },
+        "70%": {
+          "llamadas": 31134,
+          "pct_base": 0.45441807513792803
+        }
+      }
+    },
+    "LightGBM por cliente": {
+      "auc": 0.7392428416498875,
+      "cortes": [
+        {
+          "pct_llamado": 0.1,
+          "llamadas": 6851,
+          "creditos": 3417,
+          "captura": 0.25755634280545714,
+          "conversion": 0.4987593052109181,
+          "lift": 2.5757138039662952
+        },
+        {
+          "pct_llamado": 0.2,
+          "llamadas": 13703,
+          "creditos": 5730,
+          "captura": 0.431898696012663,
+          "conversion": 0.4181566080420346,
+          "lift": 2.1594619615129234
+        },
+        {
+          "pct_llamado": 0.3,
+          "llamadas": 20554,
+          "creditos": 7554,
+          "captura": 0.5693826788271652,
+          "conversion": 0.3675197041938309,
+          "lift": 1.8979607306200443
+        },
+        {
+          "pct_llamado": 0.4,
+          "llamadas": 27406,
+          "creditos": 9048,
+          "captura": 0.6819929147508856,
+          "conversion": 0.3301466832080566,
+          "lift": 1.7049574020740779
+        },
+        {
+          "pct_llamado": 0.5,
+          "llamadas": 34257,
+          "creditos": 10227,
+          "captura": 0.7708600286424964,
+          "conversion": 0.298537525177336,
+          "lift": 1.5417200572849927
+        }
+      ],
+      "llamadas_para_capturar": {
+        "30%": {
+          "llamadas": 8298,
+          "pct_base": 0.12111393291881951
+        },
+        "50%": {
+          "llamadas": 16822,
+          "pct_base": 0.2455264617450448
+        },
+        "70%": {
+          "llamadas": 28643,
+          "pct_base": 0.4180605423709023
+        }
+      }
+    }
+  },
+  "octubre": {
+    "clientes_septiembre": 68248,
+    "creditos_esperados": 13376.609384000001,
+    "monto_esperado": 109921391.1950838,
+    "por_perfil": [
+      {
+        "ID_PERFIL": "P16",
+        "clientes": 4498,
+        "ticket_mediano": 4479.1667,
+        "tasa_octubre": 0.2968,
+        "creditos_esperados": 1335.0064,
+        "monto_esperado": 5979716.1667
+      },
+      {
+        "ID_PERFIL": "P11",
+        "clientes": 3056,
+        "ticket_mediano": 4000.0,
+        "tasa_octubre": 0.2705,
+        "creditos_esperados": 826.6449,
+        "monto_esperado": 3306579.776
+      },
+      {
+        "ID_PERFIL": "P12",
+        "clientes": 2255,
+        "ticket_mediano": 5000.0,
+        "tasa_octubre": 0.255,
+        "creditos_esperados": 574.9641,
+        "monto_esperado": 2874820.575
+      },
+      {
+        "ID_PERFIL": "P17",
+        "clientes": 2190,
+        "ticket_mediano": 5500.0,
+        "tasa_octubre": 0.2497,
+        "creditos_esperados": 546.8386,
+        "monto_esperado": 3007612.41
+      },
+      {
+        "ID_PERFIL": "P18",
+        "clientes": 1632,
+        "ticket_mediano": 6750.0,
+        "tasa_octubre": 0.2496,
+        "creditos_esperados": 407.2754,
+        "monto_esperado": 2749108.896
+      },
+      {
+        "ID_PERFIL": "P06",
+        "clientes": 4378,
+        "ticket_mediano": 4066.6667,
+        "tasa_octubre": 0.2442,
+        "creditos_esperados": 1069.0726,
+        "monto_esperado": 4347561.8091
+      },
+      {
+        "ID_PERFIL": "P01",
+        "clientes": 2178,
+        "ticket_mediano": 7308.75,
+        "tasa_octubre": 0.2417,
+        "creditos_esperados": 526.3355,
+        "monto_esperado": 3846854.4395
+      },
+      {
+        "ID_PERFIL": "P04",
+        "clientes": 5072,
+        "ticket_mediano": 20000.0,
+        "tasa_octubre": 0.2272,
+        "creditos_esperados": 1152.3888,
+        "monto_esperado": 23047776.64
+      },
+      {
+        "ID_PERFIL": "P07",
+        "clientes": 3505,
+        "ticket_mediano": 5000.0,
+        "tasa_octubre": 0.2263,
+        "creditos_esperados": 793.0273,
+        "monto_esperado": 3965136.4
+      },
+      {
+        "ID_PERFIL": "P08",
+        "clientes": 3319,
+        "ticket_mediano": 6000.0,
+        "tasa_octubre": 0.2207,
+        "creditos_esperados": 732.6659,
+        "monto_esperado": 4395995.586
+      },
+      {
+        "ID_PERFIL": "P03",
+        "clientes": 2655,
+        "ticket_mediano": 15333.3333,
+        "tasa_octubre": 0.2202,
+        "creditos_esperados": 584.6868,
+        "monto_esperado": 8965196.91
+      },
+      {
+        "ID_PERFIL": "P02",
+        "clientes": 2334,
+        "ticket_mediano": 11063.675,
+        "tasa_octubre": 0.2189,
+        "creditos_esperados": 510.8566,
+        "monto_esperado": 5651951.217
+      },
+      {
+        "ID_PERFIL": "P13",
+        "clientes": 2079,
+        "ticket_mediano": 6500.0,
+        "tasa_octubre": 0.2152,
+        "creditos_esperados": 447.3571,
+        "monto_esperado": 2907821.4165
+      },
+      {
+        "ID_PERFIL": "P19",
+        "clientes": 1498,
+        "ticket_mediano": 8500.0,
+        "tasa_octubre": 0.2148,
+        "creditos_esperados": 321.7569,
+        "monto_esperado": 2734933.803
+      },
+      {
+        "ID_PERFIL": "P09",
+        "clientes": 4263,
+        "ticket_mediano": 8666.6667,
+        "tasa_octubre": 0.2091,
+        "creditos_esperados": 891.1972,
+        "monto_esperado": 7723709.084
+      },
+      {
+        "ID_PERFIL": "P14",
+        "clientes": 2284,
+        "ticket_mediano": 9000.0,
+        "tasa_octubre": 0.1919,
+        "creditos_esperados": 438.3795,
+        "monto_esperado": 3945415.86
+      },
+      {
+        "ID_PERFIL": "P20",
+        "clientes": 5065,
+        "ticket_mediano": 6500.0,
+        "tasa_octubre": 0.1349,
+        "creditos_esperados": 683.2685,
+        "monto_esperado": 4441245.25
+      },
+      {
+        "ID_PERFIL": "P15",
+        "clientes": 4655,
+        "ticket_mediano": 6250.0,
+        "tasa_octubre": 0.1014,
+        "creditos_esperados": 472.0636,
+        "monto_esperado": 2950397.1875
+      },
+      {
+        "ID_PERFIL": "P05",
+        "clientes": 5036,
+        "ticket_mediano": 19000.0,
+        "tasa_octubre": 0.0965,
+        "creditos_esperados": 485.7826,
+        "monto_esperado": 9229870.008
+      },
+      {
+        "ID_PERFIL": "P10",
+        "clientes": 6296,
+        "ticket_mediano": 6671.4286,
+        "tasa_octubre": 0.0917,
+        "creditos_esperados": 577.041,
+        "monto_esperado": 3849687.7609
+      }
+    ]
+  }
+}

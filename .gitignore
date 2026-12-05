@@ -1,0 +1,13 @@
+# Datos de Kaggle: no se publican (reglas de la competencia). Van en data/ solo en tu copia local.
+data/*
+!data/.gitkeep
+# Resultados que genera el código al correr.
+outputs/
+# Entornos y cachés.
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Modelos entrenados (se entrenan en cada corrida).
+models/*
+!models/.gitkeep

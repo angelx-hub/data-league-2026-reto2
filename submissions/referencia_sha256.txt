@@ -1,0 +1,9 @@
+# SHA-256 de los envios de referencia (los 7 CSV del cuaderno final que se subieron a Kaggle),
+# calculado con fin de linea normalizado a LF. Columnas: sha256  archivo  usa_lightgbm
+f63a3c6d49569d61b9499a09cda612a495643dfa5784e58fe30162b70b8f9d37  Envio_Reto_2_nivel_200.csv  si
+7cfb09d5c66e4481a8115419c49b16b1724b46d66b2440b4b2ac0100998fa82a  Envio_Reto_2_formaJulio_nivel_197.csv  si
+0cf2c95a3ca884fe28a4f360e5a94ad86c3995e39fed5bf6f1c230e206d3dbe2  Envio_Reto_2_mixto_nivel_197.csv  si
+3f60a197e729bca9199560ad17c956b699a24459ed79d6213a4f7e5f19b25c92  Envio_Reto_2_antiJulio50_nivel_200.csv  si
+23c73fd4a828277dc327381d51e9ded04b6fc9d26b8b33e8aeb3c43ea0f4d8da  Envio_Reto_2_antiJulio75_nivel_196.csv  si
+a7487837eae617c483b1492f5ae19cf97981b69363315f636dfb98540f0c8888  Envio_Reto_2_antiJulio100_nivel_203.csv  si
+6c70238cb2558da904884884cc422d7b23cd1f57b89b365f4bb9b856cb2b6391  Envio_Reto_2_sinJulio_nivel_200.csv  no

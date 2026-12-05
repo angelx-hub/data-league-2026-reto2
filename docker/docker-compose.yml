@@ -1,0 +1,16 @@
+# Uso (desde la raíz del repositorio, con los 4 CSV de Kaggle en data/):
+#   docker compose -f docker/docker-compose.yml up --build
+# Resultado: los 7 envíos, el registro y la verificación quedan en outputs/docker/
+services:
+  modelo:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: migajeros/reto2-modelo:1.0
+    volumes:
+      - ../data:/trabajo/data:ro          # datos de entrada, solo lectura
+      - ../outputs/docker:/trabajo/salida # resultados
+    network_mode: none                    # el modelo no necesita internet
+    read_only: true                       # el sistema de archivos de la imagen no se modifica
+    tmpfs:
+      - /tmp                              # espacio temporal para la corrida
