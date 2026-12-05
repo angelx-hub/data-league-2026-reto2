@@ -270,6 +270,32 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .g-half { stroke: var(--line-strong); stroke-width: 1; }
 .g-sel { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
 .g-hit { fill: transparent; cursor: pointer; }
+/* Celular y tableta (≤ 900 px): nada se sale de ancho y no hay scroll interno */
+@media (max-width: 900px) {
+  #gchart { min-width: 0; }
+  #p-gerente thead { display: none; }
+  #p-gerente table, #p-gerente tbody, #p-gerente tfoot { display: block; width: 100%; }
+  #p-gerente tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 3px 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  #p-gerente td { display: block; padding: 0; border: 0; text-align: left; }
+  #p-gerente tbody td:nth-child(n+4), #p-gerente tfoot td:nth-child(n+2) { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #p-gerente tbody td:nth-child(n+4)::before, #p-gerente tfoot td:nth-child(n+2)::before { color: var(--muted); font-family: var(--font-body); font-size: 0.8rem; font-weight: 400; letter-spacing: 0; flex: none; }
+  #p-gerente tbody td:nth-child(4)::before { content: "Avance de cuotas"; }
+  #p-gerente tbody td:nth-child(5)::before { content: "Deuda en el banco"; }
+  #p-gerente tbody td:nth-child(6)::before, #p-gerente tfoot td:nth-child(2)::before { content: "Clientes"; }
+  #p-gerente tbody td:nth-child(7)::before, #p-gerente tfoot td:nth-child(3)::before { content: "Tasa esperada"; }
+  #p-gerente tbody td:nth-child(8)::before, #p-gerente tfoot td:nth-child(4)::before { content: "Con desembolso esperado"; }
+  #p-gerente tbody td:nth-child(9)::before { content: "Ticket mediano"; }
+  #p-gerente tbody td:nth-child(10)::before, #p-gerente tfoot td:nth-child(6)::before { content: "Monto ilustrativo"; }
+  #p-gerente tfoot td:first-child { grid-column: 1 / -1; font-weight: 700; }
+  #p-gerente tfoot td:nth-child(5) { display: none; }
+  #p-gerente td .tb { min-width: 0; flex: 0 1 60%; }
+  #p-vigilancia .scroll { overflow: visible; }
+  #p-vigilancia table { width: 100%; font-size: 0.8rem; }
+  #p-vigilancia th, #p-vigilancia td { white-space: normal; padding: 6px 4px; }
+  .fuentes .num { overflow-wrap: anywhere; }
+  #p-gerente tbody tr.in td:first-child { box-shadow: none; }
+  #p-gerente tbody tr.in { box-shadow: inset 3px 0 0 var(--series-1); }
+}
 
 /* Asistente */
 .chat { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding: 4px; }
@@ -312,9 +338,9 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
 <!-- ============ PASO 1 · DATOS DEL MES ============ -->
 <section class="panel" id="p-mes" role="tabpanel" aria-labelledby="tab-mes">
   <div class="blk">
-    <h2>La mitad de los que tomaron crédito estaba en el 25&nbsp;% mejor puntuado</h2>
+    <h2>La mitad de los clientes con desembolso estaba en el 25&nbsp;% mejor puntuado</h2>
     <div class="hero">
-      <div class="hn bad"><div class="lab">Eligiendo registros al azar (valor esperado)</div><div class="huge" id="h-azar"></div><div class="cap">registros para encontrar a la mitad de los que tomaron crédito</div></div>
+      <div class="hn bad"><div class="lab">Eligiendo registros al azar (valor esperado)</div><div class="huge" id="h-azar"></div><div class="cap">registros para encontrar a la mitad de los clientes con desembolso</div></div>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="hn good"><div class="lab">Con el orden del modelo por cliente</div><div class="huge" id="h-lgb"></div><div class="cap" id="h-lgb-cap"></div></div>
     </div>
@@ -436,14 +462,14 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
 <section class="panel" id="p-llamadas" role="tabpanel" aria-labelledby="tab-llamadas" hidden>
   <div class="blk">
     <p class="eyebrow">Orden de contacto · cliente por cliente</p>
-    <h2>Para llegar a la mitad de los que tomaron crédito: 16&nbsp;822 registros en vez de 34&nbsp;257</h2>
+    <h2>Para llegar a la mitad de los clientes con desembolso: 16&nbsp;822 registros en vez de 34&nbsp;257</h2>
     <p class="sub">Prueba histórica: entrenado con mayo-julio 2025, probado en agosto (no visto).</p>
   </div>
 
   <div class="split g">
     <div class="card">
       <div>
-        <svg id="gchart" viewBox="0 0 720 430" role="img" aria-label="Curva de ganancias: porcentaje de los clientes que tomaron crédito según el porcentaje de registros seleccionados, para cuatro métodos"></svg>
+        <svg id="gchart" viewBox="0 0 720 430" role="img" aria-label="Curva de ganancias: porcentaje de los clientes con desembolso según el porcentaje de registros seleccionados, para cuatro métodos"></svg>
       </div>
       <p class="hint" id="g-pie"></p>
     </div>
@@ -451,7 +477,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     <div class="card">
       <h3>¿Cuántos registros hay que seleccionar?</h3>
       <div class="chips" id="chips-meta" role="group" aria-label="Meta de clientes con desembolso">
-        <button type="button" class="chip" data-meta="30">30&nbsp;% de los que tomaron crédito</button>
+        <button type="button" class="chip" data-meta="30">30&nbsp;% de los clientes con desembolso</button>
         <button type="button" class="chip" data-meta="50">La mitad</button>
         <button type="button" class="chip" data-meta="70">70&nbsp;%</button>
       </div>
@@ -579,7 +605,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
         <input type="text" id="ask-txt" placeholder="Escribe tu pregunta sobre el plan del mes" aria-label="Pregunta para el asistente" autocomplete="off">
         <button type="submit" class="btn primary" id="ask-btn">Preguntar</button>
       </form>
-      <p class="hint">Las preguntas rápidas se responden con reglas sobre las cifras del plan. La pregunta libre la responde un LLM, que recibe solo la tabla agregada de 20 perfiles.</p>
+      <p class="hint">Las preguntas rápidas se responden con reglas sobre las cifras del plan. La pregunta libre va a un LLM solo si hay uno conectado, y este recibe únicamente la tabla agregada de 20 perfiles. En la versión publicada no hay LLM: la pregunta libre también se responde por reglas.</p>
     </div>
     <div class="card">
       <h2>Guion para el asesor</h2>
@@ -598,18 +624,19 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
 <!-- ============ PASO 5 · VIGILANCIA ============ -->
 <section class="panel" id="p-vigilancia" role="tabpanel" aria-labelledby="tab-vigilancia" hidden>
   <div class="card">
-    <h2>Margen de error del pronóstico por perfil</h2>
+    <h2>Error promedio por perfil</h2>
     <p class="sub">Cuánto se aleja el pronóstico de lo real. <b>Menor es mejor.</b> Rojo = peor, verde = mejor.</p>
     <div class="scroll">
       <table>
         <thead><tr><th>Prueba</th><th class="num">Sin modelo<br><span class="hint">promedio de los meses</span></th><th class="num">Con nuestro modelo</th><th>En simple</th></tr></thead>
         <tbody>
-          <tr><td>Agosto de 2025 (no visto)</td><td class="num malo">0,0246</td><td class="num bueno">0,0063</td><td>El error baja de 2,5 a 0,6 puntos por grupo</td></tr>
-          <tr class="key"><td>Octubre de 2025 · Kaggle privado</td><td class="num">—</td><td class="num bueno">0,005250</td><td>0,5 puntos de error por grupo · puesto 10 de 16</td></tr>
-          <tr><td>Octubre de 2025 · Kaggle público</td><td class="num">—</td><td class="num bueno">0,005529</td><td>0,6 puntos de error · puesto 1 de 16</td></tr>
+          <tr><td>Agosto de 2025 (no visto; nivel real del mes)</td><td class="num malo">0,0246</td><td class="num bueno">0,0063</td><td>El error baja de 2,5 a 0,6 puntos por grupo</td></tr>
+          <tr class="key"><td>Octubre de 2025 · Kaggle privado</td><td class="num">—</td><td class="num bueno">0,005250</td><td>0,5 puntos de error por grupo · puesto 10</td></tr>
+          <tr><td>Octubre de 2025 · Kaggle público</td><td class="num">—</td><td class="num bueno">0,005529</td><td>0,6 puntos de error · puesto 1</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="hint">Agosto: el 0,0063 multiplica la forma de mayo-julio por el nivel real de agosto (19,4&nbsp;%), sin el ajuste anti-julio del envío final. Mide la forma, no el acierto del nivel. Con un nivel fijo de 19&nbsp;% sale 0,0072 y con 20&nbsp;%, 0,0082.</p>
   </div>
 
   <div class="three">
@@ -620,9 +647,9 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     <div class="card">
       <h3>Escala <span class="tag">medido</span></h3>
       <div class="stats3">
-        <div class="stat"><div class="n">9 s</div><div class="c">1 millón de clientes puntuados</div></div>
-        <div class="stat"><div class="n">24 s</div><div class="c">octubre completo, de punta a punta</div></div>
-        <div class="stat"><div class="n">8 GB</div><div class="c">en una laptop común</div></div>
+        <div class="stat"><div class="n">9 s</div><div class="c">1&nbsp;023&nbsp;720 filas puntuadas (octubre copiado 15 veces, prueba de carga)</div></div>
+        <div class="stat"><div class="n">24 s</div><div class="c">68&nbsp;248 clientes de octubre, de punta a punta</div></div>
+        <div class="stat"><div class="n">7,3 GB</div><div class="c">de RAM: una laptop común</div></div>
       </div>
       <p id="vig-ms" hidden></p>
     </div>
@@ -631,7 +658,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
       <ul>
         <li>4 meses de historia; julio fue raro.</li>
         <li>Probado en un solo mes.</li>
-        <li>Mide quién pedirá crédito, no si se aprueba ni si paga.</li>
+        <li>Mide quién tendrá un desembolso en cualquier entidad, no si lo gana este banco ni si paga.</li>
       </ul>
     </div>
   </div>
@@ -712,7 +739,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
   var UMBRAL_PP = 3; // regla de alerta propuesta
 
   /* Backtest de agosto de 2025 (entrenado con may-jun-jul). Fuente: reports/valor_negocio/resultados.json.
-     pts = [registros seleccionados, clientes que tomaron un crédito] en los cortes de 10 a 50 % de la base;
+     pts = [registros seleccionados, clientes con desembolso] en los cortes de 10 a 50 % de la base;
      meta = registros para llegar a 30, 50 y 70 % de esos clientes.
      El azar es el VALOR ESPERADO: k registros al azar contienen k × 13 267 / 68 514 clientes con desembolso.
      No se usa el sorteo único del script (34 288 y 3 945). */
@@ -806,7 +833,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
       eN: eN, eCred: eCred, eSd: Math.sqrt(eVar), eMonto: hayMonto ? eMonto : null, eIds: eIds, eAzar: eN * Lefe };
   }
 
-  /* ---------- Backtest: clientes que tomaron un crédito según los registros seleccionados ---------- */
+  /* ---------- Backtest: clientes con desembolso según los registros seleccionados ---------- */
   function creditosEn(m, llamadas) {
     if (m.id === 'azar') return llamadas * BT.creditos / BT.clientes; // valor esperado, no un sorteo
     var pts = m.curva;
@@ -825,7 +852,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     $('h-azar').textContent = nf(az);
     $('h-lgb').textContent = nf(lg);
     $('h-lgb-cap').textContent = 'registros para la misma mitad: ' + nf(az - lg) + ' menos (−' + nf((1 - lg / az) * 100, 1) + ' %)';
-    $('h-fuente').textContent = 'Prueba con agosto de 2025, que el modelo no vio: ' + nf(BT.clientes) + ' clientes, ' + nf(BT.creditos) + ' tomaron crédito (' + pct(BASE_BT) + ').';
+    $('h-fuente').textContent = 'Prueba con agosto de 2025, que el modelo no vio: ' + nf(BT.clientes) + ' clientes, ' + nf(BT.creditos) + ' con desembolso (' + pct(BASE_BT) + ').';
 
     var min = Infinity, max = -Infinity, conTicket = 0;
     c.filas.forEach(function (r) { if (r.p < min) min = r.p; if (r.p > max) max = r.p; if (r.ticket) conTicket++; });
@@ -916,6 +943,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     var clave = estado.orden === 'monto' && c.hayMonto ? 'monto' : estado.orden === 'cred' ? 'cred' : 'p';
     var rk = {}; c.orden.forEach(function (r, j) { rk[r.id] = j + 1; });
     var fmtV = function (r) { return clave === 'monto' ? 'S/ ' + nf(r.monto / 1e6, 2) + ' M' : clave === 'cred' ? nf(r.cred) : pct(r.p); };
+    var fmtK = function (v) { return clave === 'monto' ? 'S/ ' + nf(v / 1e6, 2) + ' M' : clave === 'cred' ? nf(v) : pct(v); };
     $('heat-tit').textContent = clave === 'monto' ? 'Monto ilustrativo por perfil (puesto #)' : clave === 'cred' ? 'Clientes con desembolso esperado por perfil (puesto #)' : 'Tasa esperada por perfil (puesto #)';
     var min = Infinity, max = -Infinity;
     c.filas.forEach(function (r) { if (r[clave] < min) min = r[clave]; if (r[clave] > max) max = r[clave]; });
@@ -939,7 +967,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     $('heat').innerHTML = html;
     var sw = '';
     ramp.forEach(function (h) { sw += '<i style="background:' + h + '"></i>'; });
-    $('heat-key').innerHTML = '<span class="k"><span class="num">' + pct(min) + '</span><span class="ramp">' + sw + '</span><span class="num">' + pct(max) + '</span></span>' +
+    $('heat-key').innerHTML = '<span class="k"><span class="num">' + fmtK(min) + '</span><span class="ramp">' + sw + '</span><span class="num">' + fmtK(max) + '</span></span>' +
       '<span class="k"><span class="mk"></span>Perfil elegido para la campaña</span>';
 
     pintarDetalle(c);
@@ -987,7 +1015,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     var html = '<div class="d-head"><h3>' + r.id + '</h3>' + (r.eleg ? '<span class="pill ok">En la campaña</span>' : '<span class="pill">Fuera de la campaña</span>') + '<span class="sub">Puesto ' + r.rank + ' de 20 por tasa</span></div>' +
       '<div class="caso"><b>Juanito, cliente de ejemplo</b>' +
       '<span>Juanito es un cliente ficticio de este perfil: avance de cuotas ' + AV[fi].toLowerCase() + ' y ' + SW[ci].toLowerCase() + ' de su deuda en este banco. ' +
-      '<b>' + deCada(r.p) + '</b> clientes como él tomarán un crédito el próximo mes, en alguna entidad. En toda la base son ' + deCada(c.Lefe) + '.</span>' +
+      '<b>' + deCada(r.p) + '</b> clientes como él tendrán un desembolso el próximo mes, en alguna entidad. En toda la base son ' + deCada(c.Lefe) + '.</span>' +
       '<div class="rowbar"><button type="button" class="btn' + (r.eleg ? '' : ' primary') + '" id="det-eleg">' + (r.eleg ? 'Quitar ' + r.id + ' de la campaña' : 'Priorizar el contacto de ' + r.id) + '</button></div></div>' +
       '<dl class="facts">' +
       '<dt>Clientes</dt><dd class="num">' + nf(r.n) + '</dd>' +
@@ -1041,7 +1069,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
         '<td class="num">' + (m.id === 'azar' ? '—' : '−' + nf(d / az * 100, 1) + ' %') + '</td></tr>';
     }).join('');
     var lg = MET.lgb.meta[estado.meta], pf = MET.perfil.meta[estado.meta], dif = az - lg;
-    $('meta-resumen').textContent = 'Para llegar a ' + cuanto + ' de los clientes que tomaron un crédito se habrían seleccionado ' + nf(az) + ' registros al azar (valor esperado) o ' + nf(lg) + ' con el modelo por cliente: ' + nf(dif) + ' menos (−' + nf(dif / az * 100, 1) + ' %). Ordenando solo por perfil, como hace este panel con datos agregados, ' + nf(pf) + ' (−' + nf((1 - pf / az) * 100, 1) + ' %). Es una curva retrospectiva, no una garantía.';
+    $('meta-resumen').textContent = 'Para llegar a ' + cuanto + ' de los clientes con desembolso se habrían seleccionado ' + nf(az) + ' registros al azar (valor esperado) o ' + nf(lg) + ' con el modelo por cliente: ' + nf(dif) + ' menos (−' + nf(dif / az * 100, 1) + ' %). Ordenando solo por perfil, como hace este panel con datos agregados, ' + nf(pf) + ' (−' + nf((1 - pf / az) * 100, 1) + ' %). Es una curva retrospectiva, no una garantía.';
 
     // Escenario: registros convertidos en contactos. Los dos supuestos están a la vista y los fija el banco. No es un ahorro medido.
     $('v-llam').textContent = nf(dif);
@@ -1063,7 +1091,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     marcar('chips-llam', 'data-llam', function (v) { return Number(v) === estado.llamadas; });
     var k2 = estado.llamadas, cl = creditosEn(MET.lgb, k2), cp = creditosEn(MET.perfil, k2), ca = creditosEn(MET.azar, k2);
     $('c-lgb').textContent = nf(cl);
-    $('c-lgb-cap').textContent = k2 ? pct(cl / k2) + ' de los seleccionados tomó un crédito. Son el ' + nf(cl / BT.creditos * 100, 1) + ' % de todos los que lo tomaron.' : 'Sin registros seleccionados no hay resultado.';
+    $('c-lgb-cap').textContent = k2 ? pct(cl / k2) + ' de los seleccionados tuvo un desembolso. Son el ' + nf(cl / BT.creditos * 100, 1) + ' % de todos los clientes con desembolso.' : 'Sin registros seleccionados no hay resultado.';
     $('c-perfil').textContent = nf(cp);
     $('c-perfil-cap').textContent = k2 ? pct(cp / k2) + ' de los seleccionados.' : '';
     $('c-azar').textContent = nf(ca);
@@ -1074,8 +1102,12 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     pintarCurva();
   }
 
+  var CELULAR = window.matchMedia('(max-width: 640px)');
+  CELULAR.addEventListener('change', function () { pintarCurva(); });
   function pintarCurva() {
-    var W = 720, H = 430, ml = 58, mr = 132, mt = 34, mb = 56, XM = 52, YM = 80;
+    var angosto = CELULAR.matches;
+    var CORTO_MOVIL = { azar: 'Azar', perfil: 'Perfil', logit: 'Logística', lgb: 'LightGBM' };
+    var W = angosto ? 440 : 720, H = angosto ? 400 : 430, ml = 58, mr = angosto ? 96 : 132, mt = 34, mb = 56, XM = 52, YM = 80;
     var pw = W - ml - mr, ph = H - mt - mb;
     function X(v) { return ml + v / XM * pw; }
     function Y(v) { return mt + ph - v / YM * ph; }
@@ -1086,8 +1118,8 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
       s += '<line class="g-grid" x1="' + ml + '" x2="' + (ml + pw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="g-tick" x="' + (ml - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + ' %</text>';
     });
     [0, 10, 20, 30, 40, 50].forEach(function (v) { s += '<text class="g-tick" x="' + X(v) + '" y="' + (mt + ph + 18) + '" text-anchor="middle">' + v + ' %</text>'; });
-    s += '<text class="g-axis" x="' + (ml + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">% de clientes contactados (primero los más probables) →</text>';
-    s += '<text class="g-axis" x="0" y="14">↑ % de los que tomaron crédito, encontrados</text>';
+    s += '<text class="g-axis" x="' + (ml + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + (angosto ? '% contactados, primero los más probables →' : '% de clientes contactados (primero los más probables) →') + '</text>';
+    s += '<text class="g-axis" x="0" y="14">↑ % de los clientes con desembolso, encontrados</text>';
     // Línea de la mitad y flecha de la diferencia
     var xa = X(px(MET.azar.meta[50])), xl = X(px(MET.lgb.meta[50])), y50 = Y(50);
     s += '<line class="g-half" x1="' + ml + '" x2="' + (ml + pw) + '" y1="' + y50 + '" y2="' + y50 + '"/>';
@@ -1102,7 +1134,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
         ult = p;
       });
       s += '<path class="g-s g-' + id + '" d="' + d + '"/>';
-      s += '<text class="g-lab' + (id === 'lgb' ? ' k' : id === 'azar' ? ' az' : '') + '" x="' + (X(px(ult[0])) + 10) + '" y="' + (Y(py(ult[1])) + dy[id]) + '">' + m.corto + '</text>';
+      s += '<text class="g-lab' + (id === 'lgb' ? ' k' : id === 'azar' ? ' az' : '') + '" x="' + (X(px(ult[0])) + 10) + '" y="' + (Y(py(ult[1])) + dy[id]) + '">' + (angosto ? CORTO_MOVIL[id] : m.corto) + '</text>';
     });
     s += '<line class="g-arrow" x1="' + (xa - 9) + '" x2="' + (xl + 11) + '" y1="' + y50 + '" y2="' + y50 + '" marker-end="url(#flecha)"/>';
     s += '<text class="g-note" x="' + (ml + 14) + '" y="' + (mt + 26) + '">−' + nf((1 - MET.lgb.meta[50] / MET.azar.meta[50]) * 100, 1) + ' % de contactos</text>';
@@ -1119,14 +1151,15 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
       var m = MET[id];
       m.pts.forEach(function (p) {
         var cx = X(px(p[0])), cy = Y(py(p[1]));
-        var tip = m.nombre + '|' + nf(p[0]) + ' registros seleccionados (' + nf(px(p[0])) + ' % de la base)|' + nf(p[1]) + (id === 'azar' ? ' se esperan con crédito: ' : ' tomaron crédito: ') + nf(py(p[1]), 1) + ' % del total · ' + nf(p[1] / p[0] * 100, 1) + ' % de los seleccionados';
+        var tip = m.nombre + '|' + nf(p[0]) + ' registros seleccionados (' + nf(px(p[0])) + ' % de la base)|' + nf(p[1]) + (id === 'azar' ? ' se esperan con desembolso: ' : ' con desembolso: ') + nf(py(p[1]), 1) + ' % del total · ' + nf(p[1] / p[0] * 100, 1) + ' % de los seleccionados';
         s += '<circle class="g-dot ' + (id === 'lgb' ? 'd-lgb' : 'd-gris') + '" cx="' + cx + '" cy="' + cy + '" r="' + (id === 'lgb' ? 5 : 4) + '"/>';
         s += '<circle class="g-hit" tabindex="0" cx="' + cx + '" cy="' + cy + '" r="11" data-tip="' + esc(tip) + '" aria-label="' + esc(tip.replace(/\|/g, '. ')) + '"/>';
       });
     });
     s += '<circle class="g-dot d-gris" cx="' + xa + '" cy="' + y50 + '" r="5"/><circle class="g-dot d-lgb" cx="' + xl + '" cy="' + y50 + '" r="6"/>';
+    $('gchart').setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     $('gchart').innerHTML = s;
-    $('g-pie').textContent = 'Agosto de 2025 · ' + nf(BT.clientes) + ' clientes · ' + nf(BT.creditos) + ' tomaron crédito. Pasa el cursor por los puntos para ver el detalle.';
+    $('g-pie').textContent = 'Agosto de 2025 · ' + nf(BT.clientes) + ' clientes · ' + nf(BT.creditos) + ' con desembolso. Pasa el cursor por los puntos para ver el detalle.';
   }
 
   /* ---------- Paso 4: asistente ---------- */
@@ -1155,7 +1188,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
     }
     if (q === 'llamadas') {
       var az = MET.azar.meta[50], lg = MET.lgb.meta[50], pf = MET.perfil.meta[50], lo = MET.logit.meta[50], dif = az - lg;
-      return 'En la prueba histórica, para llegar a la mitad de los clientes que tomaron un crédito se habrían seleccionado ' + nf(az) + ' registros al azar (valor esperado), ' + nf(pf) + ' ordenando por perfil, ' + nf(lo) + ' con regresión logística y ' + nf(lg) + ' con el modelo por cliente.' +
+      return 'En la prueba histórica, para llegar a la mitad de los clientes con desembolso se habrían seleccionado ' + nf(az) + ' registros al azar (valor esperado), ' + nf(pf) + ' ordenando por perfil, ' + nf(lo) + ' con regresión logística y ' + nf(lg) + ' con el modelo por cliente.' +
         '\nSon ' + nf(dif) + ' registros menos que al azar (−' + nf(dif / az * 100, 1) + ' %).' +
         '\nEscenario, con supuestos a la vista: si cada contacto toma ' + nf(estado.minutos, estado.minutos % 1 ? 1 : 0) + (estado.minutos === 1 ? ' minuto' : ' minutos') + ', ' + nf(Math.round(dif * estado.minutos / 60)) + ' horas' + (estado.costo != null ? '; si cada contacto cuesta S/ ' + nf(estado.costo, estado.costo % 1 ? 2 : 0) + ', S/ ' + nf(dif * estado.costo) : '') + '. La duración y el costo los fija el banco: no es un ahorro medido.' +
         '\nCorte de agosto de 2025, que el modelo no vio. Es una curva retrospectiva, no una garantía.';
@@ -1181,7 +1214,7 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
       if (!c.eIds.length) return 'Todavía no hay perfiles elegidos. En la Vista del gerente puedes marcar cuáles priorizar, o usar «Elegir los 5 de mayor tasa».';
       return 'Plan ' + (estado.aprobado ? 'aprobado (' + estado.constancia.id + ')' : 'en borrador') + ' con nivel ' + pct(c.Lefe) + ': ' + lista(c.eIds) + '.\nPerfiles completos: ' + nf(c.eN) + ' registros (' + nf(c.eN / c.total * 100) + ' % de la base) y unos ' + nf(c.eCred) + ' clientes con desembolso esperado (' + nf(c.eCred / c.credTotal * 100, 1) + ' % de los del mes). Con los mismos registros al azar se esperarían ' + nf(c.eAzar) + '.' + (c.hayMonto ? '\nMonto ilustrativo: ' + soles(c.eMonto) + ' (ticket histórico en la entidad). No es ingreso, captación ni presupuesto.' : '');
     }
-    return 'Tres límites.\n1. La prueba histórica es de un solo corte, agosto de 2025, y es retrospectiva.\n2. El modelo predice quién tomará un crédito, no si el contacto lo causa. Eso se mide con un piloto con grupo de control.\n3. Mide demanda en cualquier entidad: no dice si el crédito lo gana este banco, si se le aprueba al cliente ni si lo pagará.\nLa decisión final siempre es de una persona.';
+    return 'Tres límites.\n1. La prueba histórica es de un solo corte, agosto de 2025, y es retrospectiva.\n2. El modelo predice quién tendrá un desembolso, no si el contacto lo causa. Eso se mide con un piloto con grupo de control.\n3. Mide demanda en cualquier entidad: no dice si el crédito lo gana este banco, si se le aprueba al cliente ni si lo pagará.\nLa decisión final siempre es de una persona.';
   }
   var PREG = { primero: '¿A qué perfiles ofrezco primero?', porque: '¿Por qué este perfil?', llamadas: '¿Cuántos registros menos selecciono?', cupo: '¿Y si solo contacto a algunos?', banco: '¿Cuántos créditos le traerá al banco?', fuente: '¿De dónde sale el dato?', raro: '¿Y si el mes viene raro?', plan: 'Resume mi plan', limites: '¿Qué no sabe el modelo?' };
   function burbuja(clase, texto, fuente) {
@@ -1278,14 +1311,14 @@ pre.guion { margin: 0; white-space: pre-wrap; font-family: var(--font-body); fon
       simulacion_de_cupo_en_el_perfil_seleccionado: cupoValido(sel) ? { clientes_elegidos_al_azar_dentro_del_perfil: estado.cupo, con_desembolso_esperado_en_cualquier_entidad: Number((estado.cupo * sel.p).toFixed(2)), nota: 'Simulación: no cambia el plan ni la aprobación' } : 'cupo no válido',
       prueba_historica_corte_agosto_2025: {
         nota: 'Otro motor y otro resultado, distinto del plan: orden cliente por cliente con LightGBM entrenado con mayo a julio. Curva retrospectiva: mide concentración histórica, no desembolsos causados por contactar.',
-        clientes: BT.clientes, clientes_que_tomaron_credito_al_mes_siguiente_en_cualquier_entidad: BT.creditos,
+        clientes: BT.clientes, clientes_con_desembolso_al_mes_siguiente_en_cualquier_entidad: BT.creditos,
         registros_seleccionados_para_llegar_a_la_mitad: { al_azar_valor_esperado: MET.azar.meta[50], por_perfil: MET.perfil.meta[50], regresion_logistica: MET.logit.meta[50], lightgbm: MET.lgb.meta[50] },
         con_20554_registros_seleccionados_el_30_pct_de_la_base: { al_azar_valor_esperado: 3980, por_perfil: 5387, regresion_logistica: 7078, lightgbm: 7554 },
-        en_el_10_pct_mejor_puntuado: { registros: 6851, tomaron_credito: 3417 },
+        en_el_10_pct_mejor_puntuado: { registros: 6851, con_desembolso: 3417 },
         escenario_con_supuestos_del_banco: { registros_menos_que_al_azar: dif, minutos_por_contacto_supuesto: estado.minutos, horas: Math.round(dif * estado.minutos / 60), costo_por_contacto_en_soles_supuesto: estado.costo, soles: estado.costo != null ? Math.round(dif * estado.costo) : null, nota: 'No es un ahorro medido' }
       },
       niveles_por_mes_pct: { mayo: 18.16, junio: 18.21, julio: 28.40, agosto: 19.36 },
-      limites: ['La prueba histórica es de un solo corte y es retrospectiva', 'Predice quién tomará crédito en cualquier entidad, no si el contacto lo causa ni cuántos gana este banco', 'No se sabe por qué julio fue atípico', 'El monto es ilustrativo, con el ticket mediano histórico: no es ingreso, captación ni presupuesto', 'Minutos y costo por contacto son supuestos que fija el banco']
+      limites: ['La prueba histórica es de un solo corte y es retrospectiva', 'Predice quién tendrá un desembolso en cualquier entidad, no si el contacto lo causa ni cuántos gana este banco', 'No se sabe por qué julio fue atípico', 'El monto es ilustrativo, con el ticket mediano histórico: no es ingreso, captación ni presupuesto', 'Minutos y costo por contacto son supuestos que fija el banco']
     };
   }
   function pedirIA(instruccion, destino, alTerminar) {

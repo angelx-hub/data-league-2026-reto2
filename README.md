@@ -15,7 +15,7 @@ Pronóstico de la **tasa de desembolso de octubre** para 20 perfiles de clientes
 | Puntaje público de ese envío | **0,005529** (1.º en la tabla pública) |
 | Puntaje privado final del equipo | **0,005250** (10.º en la tabla privada; clasificó) |
 
-El MAE lo calcula Kaggle con las respuestas ocultas, así que no se puede recalcular aquí. Lo que sí se comprueba es que el código genera **exactamente los mismos archivos** que se subieron. `src/verificar.py` compara la huella SHA-256 de cada CSV generado con la del envío original (`submissions/referencia_sha256.txt`). Si las huellas coinciden, el archivo es el mismo y Kaggle le asigna el mismo puntaje.
+El MAE lo calcula Kaggle con las respuestas ocultas, así que no se puede recalcular aquí. Lo que sí se comprueba es que el código genera **exactamente los mismos archivos** que el cuaderno final del equipo, entre ellos el envío final elegido. `src/verificar.py` compara la huella SHA-256 de cada CSV generado con la de referencia (`submissions/referencia_sha256.txt`). Si las huellas coinciden, el archivo es el mismo y Kaggle le asigna el mismo puntaje.
 
 Comprobado el 5-dic-2026 en una copia limpia de este repositorio (Windows 11, 8 GB de RAM, Python 3.12.15 y `requirements.txt`): **7 de 7 envíos idénticos**. El modelo tardó entre 29 y 47 segundos. Otra laptop del equipo construyó una imagen Docker equivalente y la corrió en Linux: dio las mismas 140 tasas (20 por cada uno de los 7 envíos), iguales a 6 decimales.
 
@@ -27,7 +27,7 @@ Comprobado el 5-dic-2026 en una copia limpia de este repositorio (Windows 11, 8 
 | `notebooks/` | `Modelo_Reto_2_final.ipynb`: el cuaderno del modelo final, con la explicación paso a paso. Corre en local o en Google Colab (en Colab te pide subir el ZIP de Kaggle). |
 | `src/` | `Modelo_Reto_2_final.py`: preparación, modelo y predicción (es el cuaderno como script). `verificar.py`: compara los envíos generados con los originales. `valor_negocio.py`: la prueba de valor del MVP (backtest de agosto). |
 | `models/` | Vacía a propósito. Los dos LightGBM se entrenan en cada corrida (menos de un minuto), así que no hace falta guardarlos. |
-| `submissions/` | Los 7 CSV que el cuaderno final generó y se subieron a Kaggle, más `referencia_sha256.txt` con sus huellas. |
+| `submissions/` | Los 7 CSV que generó el cuaderno final (entre ellos el envío final, `Envio_Reto_2_antiJulio75_nivel_196.csv`), más `referencia_sha256.txt` con sus huellas. |
 | `reports/valor_negocio/` | Resultado de referencia de la prueba de valor (`resultados.json`, `curva_ganancias.png`). |
 | `mvp/` | `index.html`: el MVP «Primera Llamada», en un solo archivo HTML. Se abre con doble clic, también se ve en el celular y está publicado con GitHub Pages. `qr.png` apunta a esa página. |
 | `docker/` | `Dockerfile`, `docker-compose.yml` y `correr.sh`, para correr el modelo sin instalar Python (opcional). |
@@ -68,7 +68,7 @@ Desde la raíz del repositorio:
 
 Los 7 CSV quedan en `outputs/`. El de la competencia es `outputs/Envio_Reto_2_antiJulio75_nivel_196.csv`.
 
-### 4. Verificar que son los mismos que se subieron a Kaggle
+### 4. Verificar que son idénticos a los de referencia
 
 ```
 .venv/Scripts/python src/verificar.py outputs submissions/referencia_sha256.txt

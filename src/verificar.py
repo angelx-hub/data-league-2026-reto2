@@ -1,4 +1,4 @@
-"""Verifica que los envíos generados sean idénticos a los que se subieron a Kaggle.
+"""Verifica que los envíos generados sean idénticos a los de referencia (los 7 CSV del cuaderno final).
 
 Uso: python verificar.py <carpeta_con_los_csv> <referencia_sha256.txt>
 
