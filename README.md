@@ -30,6 +30,7 @@ Comprobado el 5-dic-2026 en una copia limpia de este repositorio (Windows 11, 8 
 | `submissions/` | Los 7 CSV que generó el cuaderno final (entre ellos el envío final, `Envio_Reto_2_antiJulio75_nivel_196.csv`), más `referencia_sha256.txt` con sus huellas. |
 | `reports/valor_negocio/` | Resultado de referencia de la prueba de valor (`resultados.json`, `curva_ganancias.png`). |
 | `mvp/` | `index.html`: el MVP «Primera Llamada», en un solo archivo HTML. Se abre con doble clic, también se ve en el celular y está publicado con GitHub Pages. `qr.png` apunta a esa página. |
+| `presentacion/` | `index.html`: el pitch de 6 minutos. Se pasa con las flechas; la tecla N abre el guion y el reloj marca los 6:00. Trae el MVP adentro, así que funciona sin internet. Publicado en https://angelx-hub.github.io/data-league-2026-reto2/presentacion/ |
 | `docker/` | `Dockerfile`, `docker-compose.yml` y `correr.sh`, para correr el modelo sin instalar Python (opcional). |
 | `requirements.txt` | Todas las librerías con su versión exacta, para Python 3.12.15. Sale de `requirements.in` con `uv pip compile`. |
 
