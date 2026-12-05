@@ -82,7 +82,7 @@ Debe terminar con `7 de 7 identicos a los envios de referencia.` y código de sa
 .venv/Scripts/python src/valor_negocio.py data outputs/Envio_Reto_2_antiJulio75_nivel_196.csv outputs/valor_negocio
 ```
 
-Genera `outputs/valor_negocio/resultados.json`, que debe ser idéntico a `reports/valor_negocio/resultados.json` (SHA-256 `4e0a1470…fbeafac`).
+Genera `outputs/valor_negocio/resultados.json`, con el mismo texto que `reports/valor_negocio/resultados.json`. En Windows sale idéntico byte a byte (SHA-256 `4e0a1470…fbeafac`). En Linux o Mac solo cambian los saltos de línea (LF en vez de CRLF).
 
 ### 6. (Opcional) Con Docker, sin instalar Python
 
